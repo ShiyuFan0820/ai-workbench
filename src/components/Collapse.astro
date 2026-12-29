@@ -1,0 +1,35 @@
+---
+// 列表最多显示 limit 条，多出来的收起，下面一个"展开其余 N 项 / 收起"按钮。
+// 没有 JS 时全部显示。
+interface Props {
+  limit?: number;
+  class?: string;
+}
+const { limit = 5, class: cls } = Astro.props;
+---
+<div data-collapse={limit} class={cls}><slot /></div>
+
+<script>
+  function setup(box: HTMLElement) {
+    if (box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const limit = Number(box.dataset.collapse);
+    const items = Array.from(box.children) as HTMLElement[];
+    const extra = items.slice(limit);
+    if (!extra.length) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'collapse-btn';
+    const paint = (open: boolean) => {
+      btn.innerHTML = open
+        ? '<span class="t-zh">收起</span><span class="t-en">Show less</span>'
+        : `<span class="t-zh">展开其余 ${extra.length} 项</span><span class="t-en">Show ${extra.length} more</span>`;
+      btn.setAttribute('aria-expanded', String(open));
+      extra.forEach((el) => (el.hidden = !open));
+    };
+    btn.addEventListener('click', () => paint(btn.getAttribute('aria-expanded') !== 'true'));
+    box.after(btn);
+    paint(false);
+  }
+  document.querySelectorAll<HTMLElement>('[data-collapse]').forEach(setup);
+</script>

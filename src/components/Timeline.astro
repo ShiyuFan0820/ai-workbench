@@ -1,0 +1,23 @@
+---
+// 来自记录的时间线（项目进展 / 客户互动记录）
+import T from './T.astro';
+import type { TimelineItem } from '../lib/rules';
+import { AREA_COLOR } from '../lib/view';
+import { dShort } from '../i18n';
+
+interface Props {
+  items: TimelineItem[];
+}
+const { items } = Astro.props;
+---
+{items.length === 0 && <div class="hint"><T zh="还没有记录提到它" en="No log mentions this yet" /></div>}
+{items.map((it) => (
+  <a class="line items-start" href={`/log/${it.logId}/`}>
+    <span class="num min-w-[46px] pt-px text-[13px] font-semibold" style={`color:${it.logType === '周' ? AREA_COLOR.growth : AREA_COLOR.log}`}>
+      {dShort(it.date)}{it.logType === '周' && <span class="block text-[11px] font-normal"><T zh="周记录" en="Weekly" /></span>}
+    </span>
+    <span class="grow text-[14.5px] leading-normal">
+      {it.lines.length === 0 ? <span class="text-ink-3"><T zh="当天记录提到了它，点开看全文" en="Mentioned in this log — open to read" /></span> : it.lines.map((l) => <div>{l}</div>)}
+    </span>
+  </a>
+))}

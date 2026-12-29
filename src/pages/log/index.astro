@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import Collapse from '../../components/Collapse.astro';
+import T from '../../components/T.astro';
+import { getData } from '../../lib/data';
+import { logSections } from '../../lib/rules';
+import { AREA_COLOR, nameMaps } from '../../lib/view';
+import { addDays } from '../../lib/dates';
+import { L, dDateWeek, dShort } from '../../i18n';
+
+// 2026-12-15 重排：最上面三个数，下面一根竖线的时间线（和客户页、项目页同一种）。
+// 最近 7 天实心圆，更早空心圆，周记录是方块。先露 12 条，其余点「展开」。
+const { ds, d } = await getData();
+const { today } = d;
+const names = nameMaps(ds);
+type Log = (typeof ds.logs)[number];
+const summary = (l: Log) => {
+  const s = logSections(l.body);
+  return s['做了什么'] ?? s['本周小结'] ?? (l.body?.trim() === '—' ? ['—'] : []);
+};
+const weekday = (l: Log) => {
+  const w = dDateWeek(l.date);
+  return L(w.zh.split(/\s+/).at(-1) ?? '', w.en.split(/[\s,]+/)[0] ?? '');
+};
+const daily = ds.logs.filter((l) => l.type === '日').length;
+const weekly = ds.logs.length - daily;
+const weekAgo = addDays(today, -7);
+---
+<Base title={L('记录', 'Log')} section="log">
+  <div class="head">
+    <div><h1><T zh="记录" en="Log" /><small>{ds.logs.length}</small></h1></div>
+  </div>
+  {ds.logs.length === 0 && <div class="card hint !mt-0"><T zh="还没有记录。每天下班回复一下，Claude 会写进来。" en="No entries yet. Reply to the evening check-in and Claude will write it here." /></div>}
+  {ds.logs.length > 0 && (
+    <>
+      <section class="card ov solo">
+        <div class="ov-nums">
+          <div class="ov-num acc"><b>{daily}</b><span><T zh="日记录" en="Daily" /></span></div>
+          <div class="ov-num"><b>{weekly}</b><span><T zh="周记录" en="Weekly" /></span></div>
+          <div class="ov-num"><b>{d.week.loggedDays}<small>/ {d.week.workdays}</small></b><span><T zh="本周记了几天" en="Days logged this week" /></span></div>
+        </div>
+      </section>
+      <section class="card !mt-[14px]">
+        <Collapse limit={12} class="tline log">
+          {ds.logs.map((l) => {
+            const lines = summary(l);
+            return (
+              <div class:list={['tl', l.type === '周' ? 'node' : l.date >= weekAgo && 'new']}>
+                <span class="d">{dShort(l.date)}<small>{l.type === '周' ? <T zh="周记录" en="Weekly" /> : <T v={weekday(l)} />}</small></span>
+                <div class="x">
+                  <a class="line-clamp-2 hover:text-accent" href={`/log/${l.id}/`} title={lines[0]}>
+                    {l.type === '周' && <T zh={`${dShort(addDays(l.date, -4))} – ${dShort(l.date)}：`} en={`${dShort(addDays(l.date, -4))} – ${dShort(l.date)}: `} />}
+                    {lines[0] ?? <T zh="点开看全文" en="Open to read" />}
+                  </a>
+                  {lines.length > 1 && <small class="line-clamp-2">{lines.slice(1).join('；')}</small>}
+                  {(l.clients.length > 0 || l.projects.length > 0) && (
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                      {l.clients.map((id) => <a class="chip tint max-w-full whitespace-normal break-words" style={`color:${AREA_COLOR.client}`} href={`/clients/${id}/`}>{names.clientOf(id)}</a>)}
+                      {l.projects.length > 0 && <span class="text-[12px] text-ink-3"><T zh={`${l.projects.length} 个项目`} en={`${l.projects.length} projects`} /></span>}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </Collapse>
+      </section>
+    </>
+  )}
+</Base>

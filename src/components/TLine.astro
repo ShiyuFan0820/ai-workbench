@@ -1,0 +1,45 @@
+---
+// 一根竖线的时间线：上面是还没发生的（虚线圈），中间「今天」，下面是发生过的（最近 7 天实心，更早空心，节点是方块）。
+// 发生过的只露 pastLimit 条，其余点「展开」。
+import T from './T.astro';
+import Collapse from './Collapse.astro';
+import { dShort, type L as LT } from '../i18n';
+
+export interface TLItem {
+  /** 左边那一格：日期或「待办」 */
+  d: string | LT;
+  cls?: 'next' | 'new' | 'node' | '';
+  text: string | LT;
+  small?: string | LT;
+  href?: string;
+  pill?: { text: LT; cls?: string };
+}
+interface Props {
+  next?: TLItem[];
+  past: TLItem[];
+  today: string;
+  pastLimit?: number;
+}
+const { next = [], past, today, pastLimit = 6 } = Astro.props;
+const all = [...next.map((it) => ({ ...it, cls: 'next' as const })), { now: true as const }, ...past];
+---
+{next.length === 0 && past.length === 0 ? (
+  <div class="hint"><T zh="还没有记录提到它" en="No log mentions this yet" /></div>
+) : (
+  <Collapse limit={next.length + 1 + pastLimit} class="tline">
+    {all.map((it) => {
+      if ('now' in it) return <div class="tl now"><span><T zh={`今天 ${dShort(today)}`} en={`Today ${dShort(today)}`} /></span></div>;
+      const Tag = it.href ? 'a' : 'div';
+      return (
+        <Tag class:list={['tl', it.cls]} href={it.href}>
+          <span class="d">{typeof it.d === 'string' ? it.d : <T v={it.d} />}</span>
+          <span class="x">
+            {it.pill && <span class:list={['pill', it.pill.cls]}><T v={it.pill.text} /></span>}
+            {typeof it.text === 'string' ? it.text : <T v={it.text} />}
+            {it.small && <small>{typeof it.small === 'string' ? it.small : <T v={it.small} />}</small>}
+          </span>
+        </Tag>
+      );
+    })}
+  </Collapse>
+)}

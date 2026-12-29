@@ -1,0 +1,11 @@
+---
+import T from './T.astro';
+import { ev } from '../i18n';
+
+interface Props {
+  source?: string;
+}
+const { source } = Astro.props;
+const color = source === '客户提供' ? 'var(--c-task)' : source === '实测' ? 'var(--c-project)' : source === '估算' ? 'var(--c-client)' : 'var(--red)';
+---
+<span class="chip tint ml-1.5 !px-1.5 !py-0 !text-[11px]" style={`color:${color}`}>{source ? <T v={ev(source)} /> : <T zh="缺来源" en="No source" />}</span>

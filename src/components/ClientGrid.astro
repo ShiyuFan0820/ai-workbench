@@ -1,0 +1,165 @@
+---
+// 客户列表（2026-12-15 重排）：最上面总览（在跟 / 等对方 / 休眠 + 阶段线），下面三段。
+// 休眠只留一行数字，点开在原地展开。分段规则在 rules.ts 的 clientRows。
+import T from './T.astro';
+import OpenLocal from './OpenLocal.astro';
+import StageLine from './StageLine.astro';
+import { Logo } from '../ui/Logo.tsx';
+import { getData } from '../lib/data';
+import { STAGES } from '../lib/enums';
+import { clientRows, isActiveClient, type ClientRow } from '../lib/rules';
+import { L, dAgo, dRel, dShort, ev } from '../i18n';
+
+interface Props {
+  /** true：只看休眠和丢单（旧地址，保留） */
+  inactive?: boolean;
+}
+const { inactive = false } = Astro.props;
+const { ds, d } = await getData();
+const { today } = d;
+const rows = clientRows(ds, d);
+const of = (g: ClientRow['group']) => rows.filter((r) => r.group === g);
+const [active, waiting, dormant] = [of('active'), of('waiting'), of('dormant')];
+const others = ds.clients.filter((c) => !isActiveClient(d.clientStatus[c.id])).sort((a, b) => a.name.localeCompare(b.name, 'zh'));
+const lost = ds.clients.filter((c) => d.clientStatus[c.id] === '丢单').length;
+// 阶段线只数在跟和等对方的
+const counts: Record<string, number> = {};
+for (const r of [...active, ...waiting]) counts[r.status] = (counts[r.status] ?? 0) + 1;
+// 卡片右下角那一个小标签：最近的日期 → 多久前联系过
+const corner = (r: ClientRow) => (r.soon ? { text: dRel(r.soon, today), cls: 'red' } : r.last ? { text: dAgo(r.last, today), cls: '' } : undefined);
+// 等的是哪件事；没有就写等谁
+const waitOn = (r: ClientRow) => (r.waitingFor ? L(r.waitingFor, r.waitingFor) : L(`等${r.waitingOn ?? '对方'}`, `Waiting on ${r.waitingOn ?? 'them'}`));
+const since = (r: ClientRow) => (r.last ? L(`${dShort(r.last)} 后没联系`, `No contact since ${dShort(r.last)}`) : L('还没有联系记录', 'No contact logged'));
+// 休眠的一行：为什么进的休眠、停了多久
+const why = (r: ClientRow) =>
+  r.dormant === 'marked'
+    ? L('你标的休眠', 'Marked dormant')
+    : r.dormant === 'silent' && r.waiting > 0
+      ? waitOn(r)
+      : r.open > 0
+        ? L(`${since(r).zh} · 还有 ${r.open} 件待办`, `${since(r).en} · ${r.open} open`)
+        : since(r);
+const idle = (r: ClientRow) =>
+  r.dormant === 'marked' || r.idleDays === undefined ? undefined : r.dormant === 'silent' ? L(`${r.idleDays} 天没消息`, `${r.idleDays}d silent`) : L(`${r.idleDays} 天`, `${r.idleDays}d`);
+---
+<div class="head">
+  <div><h1><T zh="类别" en="Areas" /><small>{inactive ? others.length : rows.length}</small></h1></div>
+  {inactive && <div class="acts"><a class="btn" href="/clients/"><T zh="回到客户列表" en="All areas" /></a></div>}
+</div>
+
+{inactive ? (
+  <>
+    {others.length === 0 && <div class="card hint !mt-0"><T zh="没有休眠或丢单的客户" en="No dormant or closed areas" /></div>}
+    {others.map((c) => (
+      <a class="prow c3 dim" href={`/clients/${c.id}/`}>
+        <Logo owner={c.id} name={c.name} size="sm" />
+        <div class="t">{c.name}</div>
+        <div class="s"></div>
+        <span class="m"><T v={ev(d.clientStatus[c.id])} /></span>
+      </a>
+    ))}
+  </>
+) : (
+  <>
+    {rows.length === 0 && <div class="card hint !mt-0"><T zh="还没有客户。在对话里提到新客户，Claude 会建客户页。" en="No areas yet. Mention a new client, product, team or course in chat and your AI will add it." /></div>}
+
+    {rows.length > 0 && (
+      <section class="card ov">
+        <div class="ov-nums">
+          <div class="ov-num acc"><b>{active.length}</b><span><T zh="在跟" en="In motion" /></span></div>
+          <div class="ov-num"><b>{waiting.length}</b><span><T zh="等对方" en="Waiting" /></span></div>
+          <div class="ov-num"><b>{dormant.length}</b><span><T zh="休眠" en="Dormant" /></span></div>
+        </div>
+        <div class="ov-rt"><StageLine counts={counts} /></div>
+      </section>
+    )}
+
+    {active.length > 0 && (
+      <>
+        <div class="sec-h"><h2><T zh="在跟" en="In motion" /><em>{active.length}</em></h2></div>
+        <div class="grid grid-cols-1 gap-[14px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {active.map((r) => {
+            const c = r.client;
+            const si = STAGES.indexOf(r.status as (typeof STAGES)[number]);
+            const tag = corner(r);
+            return (
+              <div class="card-wrap">
+                <a class="ccard card" href={`/clients/${c.id}/`} title={c.name}>
+                  <div class="flex min-w-0 items-center gap-3">
+                    <Logo owner={c.id} name={c.name} />
+                    <div class="min-w-0">
+                      <div class="truncate text-[15.5px] font-bold">{c.name}</div>
+                      <div class="k truncate">{si >= 0 ? <><T zh="最远走到 " en="Furthest: " /><b style="color:var(--accent)"><T v={ev(r.status)} /></b></> : <T v={ev(r.status)} />}</div>
+                    </div>
+                  </div>
+                  <div class:list={['ccard-next', !c.next_step && 'text-ink-3']}>{c.next_step ?? <T zh="下一步待补" en="Next step TBD" />}</div>
+                  <div class="bar mt-auto">{STAGES.map((_, i) => <i class={i <= si ? 'on' : undefined} />)}</div>
+                  <div class="flex items-center gap-1.5 md:pr-9">
+                    <span class="k"><T zh={`${r.projects} 项目 · ${r.open} 待办`} en={`${r.projects} projects · ${r.open} open`} /></span>
+                    {tag && <span class:list={['pill ml-auto', tag.cls]}><T v={tag.text} /></span>}
+                  </div>
+                </a>
+                {c.folder && <OpenLocal path={c.folder} />}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    )}
+
+    {waiting.length > 0 && (
+      <>
+        <div class="sec-h"><h2><T zh="等对方" en="Waiting on them" /><em>{waiting.length}</em></h2></div>
+        {waiting.map((r) => (
+          <a class="prow c3" href={`/clients/${r.client.id}/`} title={r.client.next_step}>
+            <Logo owner={r.client.id} name={r.client.name} size="sm" />
+            <div class="t">{r.client.name}</div>
+            <div class="s"><T v={waitOn(r)} /></div>
+            <span class="m">{r.last && <T zh={`${dShort(r.last)} · ${r.idleDays} 天`} en={`${dShort(r.last)} · ${r.idleDays}d`} />}</span>
+          </a>
+        ))}
+      </>
+    )}
+
+    {dormant.length > 0 && (
+      <details class="foldrow">
+        <summary>
+          <b><T zh="休眠" en="Dormant" /><em>{dormant.length}</em></b>
+          <span class="who">{dormant.map((r) => r.client.name).join(' · ')}</span>
+          <span class="go"><T zh="展开" en="Show" /></span>
+        </summary>
+        <div class="body">
+          {dormant.map((r) => (
+            <a class="prow c3 dim" href={`/clients/${r.client.id}/`} title={r.client.next_step}>
+              <Logo owner={r.client.id} name={r.client.name} size="sm" />
+              <div class="t">{r.client.name}</div>
+              <div class="s"><T v={why(r)} /></div>
+              <span class:list={['m', r.dormant === 'silent' && 'red']}>{idle(r) && <T v={idle(r)!} />}</span>
+            </a>
+          ))}
+        </div>
+      </details>
+    )}
+
+    {lost > 0 && <div class="mt-3 text-right"><a class="k hover:text-accent" href="/clients/inactive/"><T zh={`丢单 ${lost} 个 ›`} en={`${lost} lost ›`} /></a></div>}
+  </>
+)}
+
+<style>
+  .ccard {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    height: 100%;
+    min-height: 186px;
+  }
+  .ccard-next {
+    font-size: 13.5px;
+    line-height: 1.45;
+    height: calc(1.45em * 2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

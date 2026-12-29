@@ -1,0 +1,307 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import CardHead from '../../components/CardHead.astro';
+import Collapse from '../../components/Collapse.astro';
+import { Logo } from '../../ui/Logo.tsx';
+import Radar from '../../components/Radar.astro';
+import Spark from '../../components/Spark.astro';
+import T from '../../components/T.astro';
+import { getData } from '../../lib/data';
+import { SKILLS } from '../../lib/schema';
+import { AREA_COLOR, evidenceHref, money, pct, nameMaps } from '../../lib/view';
+import { daysBetween } from '../../lib/dates';
+import { resolveHref } from '../../lib/links';
+import { L, dShort, ev, flagDetail } from '../../i18n';
+
+const { ds, d } = await getData();
+const { today } = d;
+const names = nameMaps(ds);
+
+/* 1 两年计划：一根线，起点 + 每个到期日一个节点，目标挂在节点下面 */
+const planStart = '2026-09-01';
+const planEnd = '2028-09-01';
+const dues = [...new Set(ds.milestones.map((m) => m.due))].sort();
+const nodes = [planStart, ...dues];
+// 第一格（起点到第一个节点）下面没有字，窄一点；其余一样宽
+const weights = nodes.map((_, i) => (i === 0 ? 0.62 : 1));
+const totalW = weights.reduce((x, y) => x + y, 0);
+const cum = weights.map((_, i) => weights.slice(0, i).reduce((x, y) => x + y, 0));
+const seg = Math.max(0, nodes.findLastIndex((n) => n <= today));
+const frac = seg < nodes.length - 1 ? daysBetween(nodes[seg], today) / Math.max(1, daysBetween(nodes[seg], nodes[seg + 1])) : 0;
+const nowAt = ((cum[seg] + Math.min(1, Math.max(0, frac)) * weights[seg]) / totalW) * 100;
+const monthsIn = (date: string) => (Number(date.slice(0, 4)) - Number(planStart.slice(0, 4))) * 12 + Number(date.slice(5, 7)) - Number(planStart.slice(5, 7));
+const totalMonths = monthsIn(planEnd);
+const nextDue = dues.find((x) => x >= today);
+const doing = ds.milestones.filter((m) => m.status === '进行中').length;
+const focusDone = d.monthFocus.filter((f) => f.status === '已完成').length;
+const month = Number(today.slice(5, 7));
+const publicCases = ds.cases.filter((x) => x.status === '可对外').length;
+const achievements = [...ds.achievements].sort((x, y) => y.date.localeCompare(x.date));
+const reviews = [...ds.reviews].sort((x, y) => y.date.localeCompare(x.date));
+const candidates = d.caseStudies.filter((id) => !ds.cases.some((x) => x.project === id));
+
+/* 2 能力雷达 */
+const last = ds.skills.at(-1);
+const prev = ds.skills.at(-2);
+const scoreOf = (s: (typeof ds.skills)[number] | undefined, k: string) => s?.scores[k as (typeof SKILLS)[number]]?.score;
+
+/* ROI 汇总 */
+const roiRows = ds.projects
+  .filter((p) => p.ai)
+  .map((p) => ({ p, r: d.roi[p.id] }))
+  .sort((a, b) => (b.r.roi ?? -Infinity) - (a.r.roi ?? -Infinity));
+const maxBenefit = Math.max(1, ...roiRows.map((x) => x.r.annualBenefit ?? 0));
+const roiWith = roiRows.filter((x) => x.r.annualBenefit !== undefined);
+const roiSum = roiWith.reduce((n, x) => n + (x.r.annualBenefit ?? 0), 0);
+---
+<Base title={L('成长', 'Growth')} section="growth">
+  <div class="head">
+    <div><h1><T zh="成长" en="Growth" /><small><T zh="两年计划 2026-09 → 2028-09" en="Two-year plan 2026-09 → 2028-09" /></small></h1></div>
+  </div>
+
+  <!-- 总览：几个数 + 两年的线 -->
+  <section class="card" style="padding:20px 24px 22px">
+    <div class="ov-nums" style="--n:5">
+      <div class="ov-num acc"><b>{Math.min(totalMonths, monthsIn(today) + 1)}<small>/ {totalMonths}</small></b><span><T zh="第几个月" en="Month" /></span></div>
+      <div class:list={['ov-num', !nextDue && 'todo']}><b>{nextDue ? <>{daysBetween(today, nextDue)}<small><T zh="天" en="d" /></small></> : '—'}</b><span><T zh="离下一个节点" en="To next milestone" />{nextDue && ` ${dShort(nextDue)}`}</span></div>
+      <div class="ov-num"><b>{doing}<small>/ {ds.milestones.length}</small></b><span><T zh="目标在做" en="Goals in progress" /></span></div>
+      <div class="ov-num"><b>{focusDone}<small>/ {d.monthFocus.length}</small></b><span><T zh={`${month} 月重点做完`} en="Focus done" /></span></div>
+      <div class="ov-num"><b>{ds.cases.length}<small><T zh="篇" en="" /></small></b><span>{publicCases > 0 ? <T zh={`Case study · ${publicCases} 篇可对外`} en={`Case studies · ${publicCases} public`} /> : <T zh="Case study 草稿" en="Case study drafts" />}</span></div>
+    </div>
+    {ds.milestones.length === 0 && <div class="hint mt-4"><T zh="还没有里程碑，季度 GAP ANALYSIS 时补" en="No milestones yet — add them in the quarterly gap analysis" /></div>}
+    {ds.milestones.length > 0 && (
+      <div class="plan" style={`grid-template-columns:${weights.map((w) => `minmax(0,${w}fr)`).join(' ')}`}>
+        <div class="track"><i style={`width:${nowAt}%`}></i></div>
+        <span class="now" style={`left:${nowAt}%`}><T zh="今天" en="Today" /></span>
+        <div class="pt done"><div class="when">{planStart.slice(0, 7)}<small><T zh="起点" en="Start" /></small></div></div>
+        {dues.map((due) => {
+          const ms = ds.milestones.filter((m) => m.due === due);
+          const state = ms.every((m) => m.status === '已完成') ? 'done' : ms.some((m) => m.status === '进行中') || due === nextDue ? 'cur' : undefined;
+          return (
+            <div class:list={['pt', state]}>
+              <div class="when">{due.slice(0, 7)}<small><T zh={`${monthsIn(due)} 个月`} en={`${monthsIn(due)} mo`} />{due === nextDue && <T zh={` · 还有 ${daysBetween(today, due)} 天`} en={` · ${daysBetween(today, due)}d left`} />}</small></div>
+              <ul>{ms.map((m) => <li class={m.status === '进行中' || m.status === '已完成' ? 'on' : undefined} title={m.skills.join(' · ')}>{m.title}{m.status === '延后' && <span class="todo"> · <T zh="延后" en="Deferred" /></span>}</li>)}</ul>
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </section>
+
+  <div class="eqcards">
+    <!-- 本月重点 -->
+    <section class="card">
+      <CardHead icon="growth" color={AREA_COLOR.growth} label={L(`${month} 月重点`, 'Monthly focus')} right={d.monthFocus.length ? `${focusDone} / ${d.monthFocus.length}` : undefined} />
+      {d.monthFocus.length === 0 && <div class="hint"><T zh="本月重点还没设" en="No focus set yet" /></div>}
+      {d.monthFocus.map((f) => (
+        <div class="goal">
+          <span class:list={['chk', f.status === '已完成' && 'on']}>{f.status === '已完成' ? '✓' : f.unit === '%' ? `${f.current ?? 0}%` : f.target ? `${f.current ?? 0}/${f.target}` : '—'}</span>
+          <div class="min-w-0">
+            <div class="t">{f.title}</div>
+            <div class="s">{f.status === '已完成' ? (f.target ? `${f.current ?? 0} / ${f.target}` : <T v={ev(f.status)} />) : <T v={ev(f.status)} />} · <T zh={`本月推进 ${f.loggedDays} 天`} en={`${f.loggedDays} days this month`} /></div>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- 能力雷达 -->
+    <section class="card">
+      <CardHead icon="sparkle" color={AREA_COLOR.growth} label={L('能力雷达', 'Skills radar')} right={last ? L(`${Number(last.month.slice(5, 7))} 月${prev ? ` · 虚线 ${Number(prev.month.slice(5, 7))} 月` : ''}`, `${last.month}${prev ? ` · dashed ${prev.month}` : ''}`) : undefined} />
+      {last ? (
+        <>
+          <div class="mid">
+            <Radar
+              dims={SKILLS}
+              series={[
+                ...(prev ? [{ label: prev.month, scores: Object.fromEntries(SKILLS.map((k) => [k, scoreOf(prev, k)])), color: 'var(--text-3)', faded: true }] : []),
+                { label: last.month, scores: Object.fromEntries(SKILLS.map((k) => [k, scoreOf(last, k)])), color: 'var(--accent)' },
+              ]}
+            />
+          </div>
+          <details class="fold">
+            <summary><T zh={`${SKILLS.length} 项的分数和证据`} en={`Scores & evidence for ${SKILLS.length} skills`} /></summary>
+            <div class="fold-body">
+            {SKILLS.map((k) => {
+              const s = last.scores[k];
+              const diff = s && prev?.scores[k] ? s.score - prev.scores[k]!.score : 0;
+              return (
+                <div class="line !py-1.5 text-[13px]">
+                  <span class="grow">
+                    <div class="truncate">{k}</div>
+                    <div class="mt-0.5 flex flex-wrap gap-1">
+                      {!s?.evidence.length ? <span class="todo text-[11.5px]"><T zh="证据待补" en="Evidence TBD" /></span> : s.evidence.map((e) => {
+                        const ref = evidenceHref(e);
+                        return <a class="chip !px-1.5 !py-0 !text-[11px] hover:text-task" href={ref.href}>{ref.label}</a>;
+                      })}
+                    </div>
+                  </span>
+                  <Spark values={ds.skills.map((m) => m.scores[k]?.score)} color={AREA_COLOR.growth} />
+                  <b class="num w-3 text-right">{s?.score ?? '—'}</b>
+                  <span class="w-5 text-[11px] font-semibold" style={`color:${diff > 0 ? 'var(--green)' : 'var(--red)'}`}>{diff > 0 ? `+${diff}` : diff < 0 ? diff : ''}</span>
+                </div>
+              );
+            })}
+            {last.note && <div class="hint mt-2">{last.note}</div>}
+            </div>
+          </details>
+        </>
+      ) : (
+        <div class="hint"><span class="todo"><T zh="待补" en="TBD" /></span> · <T zh="每月 1 日月度 REVIEW 时打分" en="Scored in the monthly review on the 1st" /></div>
+      )}
+    </section>
+
+    <!-- 成果 -->
+    <section class="card">
+      <CardHead icon="flag" color={AREA_COLOR.growth} label={L('成果', 'Achievements')} right={achievements.length ? L(`${achievements.length} 次`, `${achievements.length}`) : undefined} />
+      {achievements.length === 0 && <div class="hint"><T zh="还没有成果。办了活动、做了分享或交付了东西，在对话里说一句就行。" en="No achievements yet. Mention an event, talk or delivery in chat." /></div>}
+      <Collapse limit={5} class="tline">
+        {achievements.map((a) => (
+          <div class="tl scroll-mt-4" id={`achievement-${a.id}`}>
+            <span class="d">{dShort(a.date)}</span>
+            <details class="x">
+              <summary>{a.title}<small>{a.metric ?? <T v={ev(a.type)} />}</small></summary>
+              <div class="mt-2 grid gap-2 text-[13px] leading-normal text-ink-2">
+                {a.summary && <div>{a.summary}</div>}
+                {a.project && <a class="hover:text-accent" href={`/projects/${a.project}/`}><T zh="项目：" en="Project: " />{names.projectLabel(a.project)}</a>}
+                <div class="flex flex-wrap gap-1.5">
+                  {a.evidence.length === 0 && <span class="chip tint" style="color:var(--yellow)"><T zh="证据待补" en="Evidence TBD" /></span>}
+                  {a.evidence.map((e) => {
+                    if (!e.url) return <span class="chip max-w-full !whitespace-normal">{e.label}</span>;
+                    const t = resolveHref(e.url);
+                    return <a class="chip max-w-full !whitespace-normal hover:text-accent" href={t.url} target={t.kind === 'local' ? undefined : '_blank'} rel="noopener"><Icon name={t.kind === 'local' ? 'project' : 'link'} size={10} />{e.label}</a>;
+                  })}
+                  {a.skills.map((sk) => <span class="chip tint" style={`color:${AREA_COLOR.growth}`}>{sk}</span>)}
+                </div>
+              </div>
+            </details>
+          </div>
+        ))}
+      </Collapse>
+    </section>
+
+    <!-- Case study -->
+    <section class="card span2">
+      <CardHead icon="sparkle" color={AREA_COLOR.project} label={L('Case study', 'Case studies')} right={ds.cases.length ? L(publicCases ? `${ds.cases.length} 篇 · ${publicCases} 篇可对外` : `${ds.cases.length} 篇草稿`, `${ds.cases.length}`) : undefined} />
+      {ds.cases.length === 0 && candidates.length === 0 && <div class="hint"><T zh="暂时没有。项目上线后补齐实测数据和来源就会出现在这里。" en="None yet. Projects show up here once live data and sources are complete." /></div>}
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+        {ds.cases.map((cs) => {
+          const proj = ds.projects.find((x) => x.id === cs.project);
+          const r = d.roi[cs.project];
+          return (
+            <a class="item !mt-0" href={`/growth/case/${cs.id}/`}>
+              <Logo owner={proj?.kind === 'internal' ? 'internal' : (proj?.client ?? 'internal')} name={names.projectLabel(cs.project)} size="sm" />
+              <div class="b"><div class="t !line-clamp-1">{cs.title}</div><div class="s">{r?.roi !== undefined ? <>ROI {pct(r.roi)} · <T zh="年化" en="annual" /> {money(r.annualBenefit!)}</> : names.projectLabel(cs.project)}</div></div>
+              <span class:list={['pill', cs.status === '可对外' && 'acc']}><T v={ev(cs.status)} /></span>
+            </a>
+          );
+        })}
+        {candidates.map((id) => (
+          <a class="item !mt-0" href={`/projects/${id}/`}>
+            <div class="b"><div class="t !line-clamp-1">{names.projectLabel(id)}</div><div class="s"><T zh="ROI 齐了，可以写" en="ROI complete — ready to write" /></div></div>
+            <span class="pill"><T zh="待写" en="To write" /></span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 复盘 -->
+    <section class="card">
+      <CardHead icon="log" color={AREA_COLOR.growth} label={L('复盘', 'Reviews')} right={reviews.length ? L(`${reviews.length} 篇`, `${reviews.length}`) : undefined} />
+      {reviews.length === 0 && <div class="hint"><T zh="还没有复盘，每月 1 日自动生成" en="No reviews yet — generated on the 1st of each month" /></div>}
+      <Collapse limit={4} class="tline">
+        {reviews.map((r) => (
+          <a class="tl" href={`/growth/review/${r.id}/`}><span class="d">{dShort(r.date)}</span><span class="x">{r.period} <T v={ev(r.kind)} /></span></a>
+        ))}
+      </Collapse>
+    </section>
+  </div>
+
+  <!-- ROI 汇总：平时收起一行，点开看图和整张表 -->
+  <details class="foldrow !mt-[14px] scroll-mt-4" id="roi">
+    <summary>
+      <b><T zh="ROI 汇总" en="ROI overview" /></b>
+      <span class="who"><T zh={`${roiRows.length} 个 AI 项目 · ${roiWith.length} 个有数字${roiSum ? ` · 年化 ${money(roiSum)}` : ''} · ${roiRows.length - roiWith.length} 个待补`} en={`${roiRows.length} AI projects · ${roiWith.length} with numbers${roiSum ? ` · ${money(roiSum)} / yr` : ''}`} /></span>
+      <span class="go"><T zh="展开" en="Show" /></span>
+    </summary>
+    <div class="body grid gap-3">
+  <section class="card mb-3">
+    <CardHead icon="trend" color={AREA_COLOR.project} label={L('年化收益与 ROI', 'Annual benefit & ROI')} />
+    {roiRows.map(({ p, r }) => (
+      <a class="roi-row" href={`/projects/${p.id}/#roi`}>
+        <span class="truncate">{names.projectLabel(p.id)}</span>
+        {r.annualBenefit !== undefined ? (
+          <span class="flex min-w-0 items-center gap-2">
+            <i class="block h-3.5 flex-none rounded-full" style={`width:${Math.max(4, (r.annualBenefit / maxBenefit) * 70)}%;background:${AREA_COLOR.project}`}></i>
+            <span class="num whitespace-nowrap font-semibold">{money(r.annualBenefit)}</span>
+          </span>
+        ) : (
+          <span class="flex min-w-0 items-center gap-2"><i class="block h-3.5 w-1/2 rounded-full border border-dashed border-sep"></i><span class="todo whitespace-nowrap"><T zh="待补" en="TBD" /></span></span>
+        )}
+        <span class:list={['num text-right font-bold', r.roi === undefined && 'text-ink-3 !font-normal']}>{r.roi !== undefined ? pct(r.roi) : '—'}</span>
+      </a>
+    ))}
+  </section>
+  <section class="card overflow-x-auto">
+    <table class="w-full min-w-[560px] border-collapse text-[13.5px]">
+      <thead>
+        <tr class="text-left text-[12px] text-ink-3">
+          <th class="py-1.5 pr-3 font-semibold"><T zh="项目" en="Project" /></th><th class="pr-3 font-semibold"><T zh="阶段" en="Stage" /></th><th class="pr-3 text-right font-semibold"><T zh="年化收益" en="Annual benefit" /></th><th class="pr-3 text-right font-semibold">ROI</th><th class="pr-3 text-right font-semibold"><T zh="回本" en="Payback" /></th><th class="font-semibold"><T zh="口径 / 待补" en="Basis / gaps" /></th>
+        </tr>
+      </thead>
+      <tbody>
+        {roiRows.map(({ p, r }) => {
+          const flags = d.flags.filter((f) => f.ref?.id === p.id && (f.kind === 'baseline-missing' || f.kind === 'roi-missing'));
+          return (
+            <tr class="border-t-[0.5px] border-sep align-top">
+              <td class="py-2 pr-3"><a class="hover:text-task" href={`/projects/${p.id}/#roi`}>{names.projectLabel(p.id)}</a></td>
+              <td class="whitespace-nowrap pr-3 pt-2"><T v={ev(p.stage)} /></td>
+              <td class:list={['num whitespace-nowrap pr-3 pt-2 text-right font-semibold', r.annualBenefit === undefined && 'todo']}>{r.annualBenefit !== undefined ? money(r.annualBenefit) : <T zh="待补" en="TBD" />}</td>
+              <td class:list={['num whitespace-nowrap pr-3 pt-2 text-right font-semibold', r.roi === undefined && 'todo']}>{r.roi !== undefined ? pct(r.roi) : <T zh="待补" en="TBD" />}</td>
+              <td class:list={['num whitespace-nowrap pr-3 pt-2 text-right', r.paybackMonths === undefined && 'todo']}>{r.paybackMonths !== undefined ? <T zh={`${r.paybackMonths.toFixed(1)} 月`} en={`${r.paybackMonths.toFixed(1)} mo`} /> : <T zh="待补" en="TBD" />}</td>
+              <td class="pt-2 text-[12.5px] text-ink-2">
+                {r.basis ? <T v={ev(r.basis)} /> : <T zh="待补" en="TBD" />}
+                {flags.map((f) => <div style="color:var(--yellow)"><T v={flagDetail(f)} /></div>)}
+                {r.unsourced.length > 0 && <div style="color:var(--red)"><T zh="缺来源：" en="No source: " />{r.unsourced.join('、')}</div>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+    </div>
+  </details>
+</Base>
+
+<script>
+  // 网址带 #roi 时把收起的 ROI 打开
+  const openFor = () => {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)) || '-');
+    const fold = el && (el.matches('details') ? (el as HTMLDetailsElement) : el.closest<HTMLDetailsElement>('details'));
+    if (fold && !fold.open) fold.open = true;
+  };
+  openFor();
+  addEventListener('hashchange', openFor);
+</script>
+
+<style>
+  .roi-row {
+    display: grid;
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 13px;
+    border-top: 0.5px solid var(--sep);
+  }
+  .roi-row:first-of-type {
+    border-top: 0;
+  }
+  @media (min-width: 640px) {
+    .roi-row {
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 4rem;
+    }
+  }
+</style>

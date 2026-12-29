@@ -1,0 +1,48 @@
+---
+import type { Resource } from '../lib/schema';
+import type { Flag, ResourceUse } from '../lib/rules';
+import { CLIENT_OK_TAG } from '../lib/enums';
+import { LEVEL_COLOR, CATEGORY_BADGE } from '../lib/view';
+import { linkHref } from '../lib/resources';
+import T from './T.astro';
+import OpenLocal from './OpenLocal.astro';
+import { dAgo, ev, flagDetail } from '../i18n';
+
+interface Props {
+  r: Resource;
+  /** 由记录、项目、任务的引用推导（§11） */
+  use?: ResourceUse;
+  today: string;
+  flags: Flag[];
+  /** 列表里的默认顺序（给筛选排序用） */
+  order?: number;
+}
+const { r, use, today, flags, order } = Astro.props;
+const lastUsed = use?.lastUsed;
+const b = CATEGORY_BADGE[r.category];
+---
+<div class="card-wrap h-full" data-filter={[...r.domains, ...r.tags].join('|')} data-s-default={String(order ?? 0).padStart(4, '0')} data-s-used={lastUsed ?? ''} data-s-count={use?.count ? String(use.count).padStart(4, '0') : ''} data-s-title={r.title}>
+<a class="card flex h-full flex-col gap-1.5 hover:ring-1 hover:ring-sep" href={`/resources/${r.id}/`}>
+  <div class="mb-1.5 flex items-start gap-2">
+    {r.thumbnail ? (
+      <img src={linkHref(r.thumbnail)} alt="" class="h-11 w-16 rounded-xl object-cover" loading="lazy" />
+    ) : (
+      <span class="grid h-11 min-w-11 place-items-center rounded-xl px-1.5 text-[11px] font-bold text-white" style={`background:${b.color}`}><T v={b.label} /></span>
+    )}
+    {r.pinned && <span class="chip tint ml-auto" style="color:var(--orange)"><T zh="置顶" en="Pinned" /></span>}
+  </div>
+  <div class="text-base font-semibold leading-snug">{r.title}</div>
+  <div class="clamp-3 text-[13.5px] leading-normal text-ink-2">{r.summary}</div>
+  {(r.tags.length > 0 || r.domains.length > 0 || flags.length > 0) && (
+    <div class="flex flex-wrap gap-1.5 pt-1">
+      {flags.map((f) => <span class="chip tint" style={`color:${LEVEL_COLOR[f.level]}`}><T v={flagDetail(f)} /></span>)}
+      {r.domains.map((dm) => <span class="chip tint" style="color:var(--purple)">{dm}</span>)}
+      {r.tags.map((t) => <span class="chip" style={t === CLIENT_OK_TAG ? 'color:var(--green)' : undefined}>{t}</span>)}
+    </div>
+  )}
+  <div class:list={['mt-auto flex flex-wrap gap-x-1.5 pt-1.5 text-[12.5px] text-ink-3', r.local && 'md:pr-8']}>
+    <span><T v={ev(r.category)} /></span>·<span>{lastUsed ? <T zh={`${dAgo(lastUsed, today).zh}用过 · 共 ${use!.count} 次`} en={`used ${dAgo(lastUsed, today).en} · ${use!.count}×`} /> : <T zh="还没用过" en="not used yet" />}</span>
+  </div>
+</a>
+{r.local && <OpenLocal path={r.local} />}
+</div>

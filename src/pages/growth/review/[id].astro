@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import Attrs from '../../../components/Attrs.astro';
+import { AREA_COLOR } from '../../../lib/view';
+import T from '../../../components/T.astro';
+import { L, dDate, ev } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('reviews');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const r = entry.data;
+---
+<Base title={L(`${r.period} ${r.kind}`, `${r.period} ${ev(r.kind).en}`)} section="growth">
+  <a href="/growth/" class="mb-2 inline-flex items-center gap-1 text-[15px]" style="color:var(--c-task)"><Icon name="back" size={14} /><T zh="成长" en="Growth" /></a>
+  <div class="hero !mb-2">
+    <div>
+      <div class="kicker" style={`color:${AREA_COLOR.growth}`}><T v={ev(r.kind)} /></div>
+      <h1>{r.period}</h1>
+    </div>
+  </div>
+  <Attrs items={[{ k: L('类型', 'Type'), v: ev(r.kind) }, { k: L('日期', 'Date'), v: dDate(r.date) }]} />
+  <div class="md-cards prose max-w-3xl"><Content /></div>
+</Base>

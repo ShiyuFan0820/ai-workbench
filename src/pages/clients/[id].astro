@@ -1,0 +1,178 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Attrs from '../../components/Attrs.astro';
+import CardHead from '../../components/CardHead.astro';
+import { FlagRow } from '../../ui/FlagRow.tsx';
+import { Logo } from '../../ui/Logo.tsx';
+import Collapse from '../../components/Collapse.astro';
+import TLine, { type TLItem } from '../../components/TLine.astro';
+import FileList from '../../components/FileList.astro';
+import OpenLocal from '../../components/OpenLocal.astro';
+import T from '../../components/T.astro';
+import { getData } from '../../lib/data';
+import { AREA_COLOR, CLIENT_STATUS_COLOR } from '../../lib/view';
+import { addDays, daysBetween } from '../../lib/dates';
+import { byUrgency, isOpen, taskLane } from '../../lib/rules';
+import { STAGES } from '../../lib/enums';
+import { L, dAgo, dDate, dRel, dShort, ev } from '../../i18n';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('clients');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { ds, d } = await getData();
+const { today } = d;
+const c = ds.clients.find((x) => x.id === entry.id)!;
+const last = d.clientLastContact[c.id];
+// §19.3：按项目列表的分组规则排（近期有节点 → 进行中 → 待检查 → 暂停 / 完成）
+const rows = d.projectRows.filter((r) => r.project.client === c.id);
+const projects = rows.map((r) => r.project);
+const status = d.clientStatus[c.id];
+const next = d.clientNext[c.id];
+// §18.3 相关任务：这个客户所有项目下未完成的任务，按项目 → 节点分组（没挂节点的放"其他"），组内按 due 从近到远
+const openTasks = d.tasks.filter((v) => isOpen(v) && projects.some((p) => p.id === v.task.project)).sort(byUrgency);
+const flags = d.flags.filter((f) => f.ref?.type === 'clients' && f.ref.id === c.id);
+const fu = c.next_followup;
+const docs = ds.docs.filter((x) => x.client === c.id);
+const joinL = (xs: string[]) => L(xs.map((x) => ev(x).zh).join(' · '), xs.map((x) => ev(x).en).join(' · '));
+// 2026-12-14 改版：一屏回答——到哪了、下一步是什么、文件在哪。next_step 里用分号隔开的几件事，第一件放最上面，其余收起
+const steps = (c.next_step ?? '').split(/[；;]\s*/).map((x) => x.trim()).filter(Boolean);
+const waitingCount = openTasks.filter((v) => taskLane(v) === 'waiting').length;
+const activeProjects = projects.filter((p) => p.status === '进行中').length;
+const sub = [c.industry, c.region, c.sales_owner && `销售 ${c.sales_owner}`].filter(Boolean).join(' · ');
+const openOf = (id: string) => openTasks.filter((v) => v.task.project === id).length;
+// 「最近发生了什么」只列写了内容的那几天；一条有内容的都没有，才列只是提到它的日子
+const allItems = d.clientInteractions[c.id];
+const happened = allItems.some((it) => it.lines.length) ? allItems.filter((it) => it.lines.length) : allItems;
+// 2026-12-15 重排：最上面一条回答走到第几步、下一步、手上有多少；待办和每天的记录排在同一根线上
+const si = STAGES.indexOf(status as (typeof STAGES)[number]);
+const weekAgo = addDays(today, -7);
+const waitName = (w?: string) => (w ?? '对方').split(/[（(，,]/)[0].trim().slice(0, 10) || '对方';
+const pillOf = (date: string) => ({ text: dRel(date, today), cls: date <= addDays(today, 1) ? 'red' : 'acc' });
+const dated: (TLItem & { at: string })[] = [
+  ...projects.filter((p) => p.status === '进行中').flatMap((p) => p.milestones.filter((m) => m.status === '计划').map((m) => ({ at: m.date, d: dShort(m.date), text: m.title, href: `/projects/${p.id}/`, pill: pillOf(m.date) }))),
+  ...openTasks.filter((v) => v.task.due).map((v) => ({ at: v.task.due!, d: dShort(v.task.due!), text: v.task.title, href: `/tasks/${v.task.id}/`, pill: taskLane(v) === 'waiting' ? { text: L(`等${waitName(v.task.waiting_on)}`, 'Waiting'), cls: 'wait' } : pillOf(v.task.due!) })),
+  ...(fu && fu >= today ? [{ at: fu, d: dShort(fu), text: L('回访', 'Follow-up'), pill: pillOf(fu) }] : []),
+].sort((a, b) => b.at.localeCompare(a.at));
+const undated = openTasks.filter((v) => !v.task.due);
+const UNDATED_MAX = 4;
+const nextItems: TLItem[] = [
+  ...(undated.length > UNDATED_MAX ? [{ d: L('待办', 'To do'), text: L(`还有 ${undated.length - UNDATED_MAX} 件没排日期的`, `${undated.length - UNDATED_MAX} more undated`), href: '/tasks/' }] : []),
+  ...undated.slice(0, UNDATED_MAX).reverse().map((v) => ({ d: L('待办', 'To do'), text: v.task.title, href: `/tasks/${v.task.id}/`, pill: taskLane(v) === 'waiting' ? { text: L(`等${waitName(v.task.waiting_on)}`, 'Waiting'), cls: 'wait' } : undefined })),
+  ...dated,
+];
+const bare = (l: string) => (l.startsWith(`${c.name}：`) || l.startsWith(`${c.name}:`) ? l.slice(c.name.length + 1).trim() : l);
+const pastItems: TLItem[] = happened.map((it) => ({
+  d: dShort(it.date),
+  cls: it.date >= weekAgo ? 'new' : '',
+  text: it.lines[0] ? bare(it.lines[0]) : L('当天记录提到了它，点开看全文', 'Mentioned in this log — open to read'),
+  small: it.lines.length > 1 ? `${it.logType === '周' ? '周记录：' : ''}${it.lines.slice(1).map(bare).join('；')}` : it.logType === '周' ? L('周记录', 'Weekly') : undefined,
+  href: `/log/${it.logId}/`,
+}));
+---
+<Base title={c.name} section="clients">
+  <div class="head">
+    <Logo owner={c.id} name={c.name} size="lg" />
+    <div class="min-w-0">
+      <div class="crumb"><a href="/clients/"><T zh="客户" en="Areas" /></a> ›</div>
+      <h1>{c.name}</h1>
+      {sub && <div class="sub">{sub}</div>}
+    </div>
+    {c.folder && <div class="acts"><OpenLocal path={c.folder} label={L('打开客户文件夹', 'Open folder')} /></div>}
+  </div>
+
+  <section class="card topband">
+    <div class="min-w-0">
+      <div class="k">
+        <T zh="走到哪了 · " en="Stage · " /><span style={si < 0 ? `color:${CLIENT_STATUS_COLOR[status]}` : undefined}><T v={ev(status)} /></span>
+        {si >= 0 && <T zh={`（8 步里的第 ${si + 1} 步）`} en={` (step ${si + 1} of 8)`} />}
+      </div>
+      <div class="bar mb-4 mt-2">{STAGES.map((_, i) => <i class={i <= si ? 'on' : undefined} />)}</div>
+      <div class="k"><T zh="下一步" en="Next step" /></div>
+      <div class:list={['v', steps.length === 0 && 'todo']}>{steps[0] ?? <T zh="待补" en="TBD" />}</div>
+      {steps.length === 2 && <div class="w"><T zh="还有 1 件：" en="Then: " />{steps[1]}</div>}
+      {steps.length > 2 && (
+        <details class="fold">
+          <summary><T zh={`还有 ${steps.length - 1} 件`} en={`${steps.length - 1} more`} /></summary>
+          <ul class="fold-body m-0 grid list-none gap-1.5 p-0 text-[13.5px] leading-normal">
+            {steps.slice(1).map((x) => <li class="flex gap-2"><span class="text-ink-3">·</span><span>{x}</span></li>)}
+          </ul>
+        </details>
+      )}
+    </div>
+    <div class="rt">
+      <div class="ov-nums" style="--n:4">
+        <div class="ov-num"><b>{activeProjects}</b><span><T zh="项目进行中" en="Active projects" /></span></div>
+        <div class="ov-num"><b>{openTasks.length}</b><span><T zh="待办" en="Open tasks" />{waitingCount > 0 && <span class="max-md:hidden"> · <T zh={`${waitingCount} 件等对方`} en={`${waitingCount} waiting`} /></span>}</span></div>
+        <div class:list={['ov-num', !last && 'todo']}><b>{last ? dShort(last) : <T zh="待补" en="TBD" />}</b><span><T zh="最近联系" en="Last contact" />{last && <span class="max-md:hidden"> · <T v={dAgo(last, today)} /></span>}</span></div>
+        <div class:list={['ov-num', !fu && 'todo', fu && fu < today && 'late']}><b>{fu ? dShort(fu) : <T zh="待补" en="TBD" />}</b><span><T zh="下次回访" en="Next follow-up" />{fu && <span class="max-md:hidden"> · <T v={dRel(fu, today)} /></span>}</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="split eq">
+    <div class="stack">
+      {projects.length === 0 && <div class="card hint !mt-0"><T zh="还没有项目" en="No projects yet" /></div>}
+      {rows.map(({ project: p, group, idleDays }) => {
+        const pi = STAGES.indexOf(p.stage);
+        return (
+          <a class="card" href={`/projects/${p.id}/`}>
+            <div class="flex items-center gap-2"><b class="min-w-0 truncate text-[15px]">{p.title}</b><span class:list={['pill ml-auto flex-none', p.status === '进行中' && 'acc']}><T v={ev(p.status === '进行中' ? p.stage : p.status)} /></span></div>
+            <div class="k mb-2.5 mt-1">
+              {p.start && <><T zh={`${dShort(p.start)} 开始 · `} en={`Since ${dShort(p.start)} · `} /></>}
+              {openOf(p.id) > 0 ? <T zh={`${openOf(p.id)} 件待办`} en={`${openOf(p.id)} open`} /> : <T zh="没有待办" en="No open tasks" />}
+              {group === 'stale' && <> · <T zh={`${idleDays} 天没动`} en={`idle ${idleDays}d`} /></>}
+            </div>
+            <div class="bar">{STAGES.map((_, i) => <i class={i <= pi ? 'on' : undefined} />)}</div>
+          </a>
+        );
+      })}
+
+      <section class="card grow1" id="profile">
+        <CardHead icon="client" color={AREA_COLOR.client} label={L('类别档案', 'Area profile')} />
+        <Attrs
+          items={[
+            { k: L('状态', 'Status'), v: c.status ? ev(status) : L(`${ev(status).zh}（由项目推导）`, `${ev(status).en} (from projects)`), color: CLIENT_STATUS_COLOR[status] },
+            { k: L('下一个节点', 'Next milestone'), v: next && L(`${next.node.title} · ${dRel(next.node.date, today).zh}`, `${next.node.title} · ${dRel(next.node.date, today).en}`), href: next && `/projects/${next.project.id}/`, color: AREA_COLOR.project },
+            { k: L('下次回访', 'Next follow-up'), v: fu && L(`${dDate(fu).zh} · ${dRel(fu, today).zh}`, `${dDate(fu).en} · ${dRel(fu, today).en}`), color: fu && fu < today ? 'var(--red)' : undefined, required: true },
+            { k: L('最近联系', 'Last contact'), v: last && L(`${dDate(last).zh} · ${daysBetween(last, today)} 天前`, `${dDate(last).en} · ${daysBetween(last, today)}d ago`), required: true },
+            { k: L('规模', 'Size'), v: c.size && ev(c.size), required: true },
+            { k: L('地区', 'Region'), v: c.region, required: true },
+            { k: L('来源', 'Source'), v: c.source, required: true },
+            { k: L('销售', 'Sales'), v: c.sales_owner, required: true },
+            { k: L('现有系统', 'Systems'), v: c.current_systems.join('、'), required: true },
+            { k: L('领域', 'Domains'), v: c.domains.length ? joinL(c.domains) : undefined, required: true },
+            ...c.tags.map((t) => ({ k: '#', v: t })),
+          ]}
+        />
+        <div class="md-cards prose"><Content /></div>
+      </section>
+
+      {flags.length > 0 && (
+        <section class="card">
+          <CardHead icon="bell" color={AREA_COLOR.client} label={L('提醒', 'Alerts')} right={`${flags.length}`} />
+          <Collapse limit={3}>{flags.map((f) => <FlagRow flag={f} today={today} subject={c.name} />)}</Collapse>
+        </section>
+      )}
+      {docs.length > 0 && (
+        <section class="card">
+          <CardHead icon="resource" color={AREA_COLOR.client} label={L('文档', 'Docs')} right={`${docs.length}`} />
+          <Collapse limit={5}><FileList docs={docs} /></Collapse>
+        </section>
+      )}
+    </div>
+
+    <div class="stack">
+      <section class="card grow1">
+        <CardHead icon="log" color={AREA_COLOR.log} label={L('时间线', 'Timeline')} />
+        <TLine next={nextItems} past={pastItems} today={today} />
+      </section>
+    </div>
+  </div>
+
+</Base>
+

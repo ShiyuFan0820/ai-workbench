@@ -1,0 +1,72 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Attrs from '../../components/Attrs.astro';
+import { FlagRow } from '../../ui/FlagRow.tsx';
+import CardHead from '../../components/CardHead.astro';
+import T from '../../components/T.astro';
+import { getData } from '../../lib/data';
+import { AREA_COLOR, dueLabel, nameMaps } from '../../lib/view';
+import { clientOfTask } from '../../lib/rules';
+import { INTERNAL, PERSONAL } from '../../lib/enums';
+import { L, dDate, ev } from '../../i18n';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('tasks');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { ds, d } = await getData();
+const { today } = d;
+const names = nameMaps(ds);
+const v = d.tasks.find((x) => x.task.id === entry.id)!;
+const t = v.task;
+// §18.1：客户由项目推导；节点是这个项目里的
+const special = t.project === INTERNAL || t.project === PERSONAL;
+const clientId = clientOfTask(t, ds.projects);
+const node = t.milestone ? ds.projects.find((p) => p.id === t.project)?.milestones.find((m) => m.id === t.milestone) : undefined;
+const due = dueLabel(v, today);
+const flags = d.flags.filter((f) => f.ref?.type === 'tasks' && f.ref.id === t.id);
+const statusText = v.auto ? L('进行中（自动提前，文件里仍是池中）', 'In progress (auto-started; still "pool" in the file)') : ev(v.effective);
+---
+<Base title={t.title} section="tasks">
+  <a href="/tasks/" class="mb-2 inline-flex items-center gap-1 text-[15px]" style="color:var(--c-task)"><Icon name="back" size={14} /><T zh="任务池" en="Task pool" /></a>
+  <div class="hero !mb-2">
+    <div>
+      <div class="kicker" style={`color:${AREA_COLOR.task}`}><T zh="任务" en="Task" /> · <T v={ev(t.type)} /></div>
+      <h1>{t.title}</h1>
+    </div>
+  </div>
+  <Attrs
+    items={[
+      { k: L('状态', 'Status'), v: statusText, color: v.effective === '完成' || v.effective === '休眠' ? 'var(--text-3)' : AREA_COLOR.task },
+      { k: 'due', v: t.due ? L(`${dDate(t.due).zh} · ${due.text.zh}`, `${dDate(t.due).en} · ${due.text.en}`) : undefined, color: due.color },
+      { k: L('提前', 'Lead'), v: L(`${v.lead} 个工作日${t.lead_days === undefined ? '（默认）' : ''}`, `${v.lead} workdays${t.lead_days === undefined ? ' (default)' : ''}`) },
+      { k: L('进入进行中', 'Starts'), v: v.start ? dDate(v.start) : undefined },
+      { k: L('等', 'Waiting on'), v: t.waiting_on, color: 'var(--purple)' },
+      ...(special
+        ? [{ k: L('归属', 'Belongs to'), v: ev(names.taskContext(t)) }]
+        : [
+            { k: L('项目', 'Project'), v: names.projects[t.project], href: `/projects/${t.project}/` },
+            { k: L('节点', 'Milestone'), v: node && `${node.title} · ${dDate(node.date).zh}`, href: `/projects/${t.project}/` },
+            { k: L('类别', 'Area'), v: clientId ? names.clientOf(clientId) : undefined, href: clientId && `/clients/${clientId}/` },
+          ]),
+      { k: L('创建', 'Created'), v: dDate(t.created) },
+      { k: L('完成', 'Done'), v: t.done_date ? dDate(t.done_date) : undefined },
+    ]}
+  />
+  {t.dormant_reason && (
+    <p class="mb-3 max-w-3xl text-[15px]" style="color:var(--text-2)"><T zh="休眠原因：" en="Why dormant: " />{t.dormant_reason}</p>
+  )}
+  <div class="grid max-w-3xl gap-3">
+    {flags.length > 0 && (
+      <section class="card">
+        <CardHead icon="bell" color={AREA_COLOR.client} label={L('提醒', 'Alerts')} />
+        {flags.map((f) => <FlagRow flag={f} today={today} subject={t.title} />)}
+      </section>
+    )}
+    {t.body?.trim() ? <section class="card prose"><Content /></section> : <div class="card hint !mt-0"><T zh="没有备注" en="No notes" /></div>}
+  </div>
+</Base>

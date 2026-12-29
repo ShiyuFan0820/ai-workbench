@@ -1,0 +1,60 @@
+---
+// 能力雷达图：纯 SVG，构建时生成，不需要图表库。
+// 每个角上写名字和这个月的分；两边的名字分两行，窄卡片里也放得下；涨了分的那几项用强调色。
+interface Props {
+  dims: readonly string[];
+  series: { label: string; scores: Record<string, number | undefined>; color: string; faded?: boolean }[];
+  max?: number;
+}
+const { dims, series, max = 5 } = Astro.props;
+const R = 70;
+const cx = 175;
+const cy = 134;
+const pt = (i: number, v: number) => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / dims.length;
+  return [cx + Math.cos(a) * R * (v / max), cy + Math.sin(a) * R * (v / max)] as const;
+};
+const poly = (vals: number[]) => vals.map((v, i) => pt(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
+const rings = Array.from({ length: max }, (_, k) => k + 1);
+const now = series.find((s) => !s.faded);
+const before = series.find((s) => s.faded);
+const labels = dims.map((d, i) => {
+  const [x, y] = pt(i, max * 1.24);
+  const score = now?.scores[d];
+  const up = score !== undefined && before?.scores[d] !== undefined && score > before.scores[d]!;
+  const tail = score !== undefined ? ` ${score}${up ? ' ↑' : ''}` : '';
+  const mid = Math.abs(x - cx) < 8;
+  const words = d.split(' ');
+  const cut = words.length > 2 ? words.length - 1 : 1;
+  return { x, y, up, mid, tail, anchor: mid ? 'middle' : x > cx ? 'start' : 'end', l1: words.slice(0, cut).join(' '), l2: words.slice(cut).join(' '), full: d };
+});
+---
+<svg viewBox="0 0 350 272" class="mx-auto block w-full max-w-[460px]" role="img" aria-label="能力雷达图">
+  {rings.map((k) => <polygon points={poly(dims.map(() => k))} fill="none" style="stroke:var(--sep)" stroke-width="1" />)}
+  {dims.map((_, i) => {
+    const [x, y] = pt(i, max);
+    return <line x1={cx} y1={cy} x2={x} y2={y} style="stroke:var(--sep)" stroke-width="1" />;
+  })}
+  {series.map((s) => (
+    <polygon
+      points={poly(dims.map((d) => s.scores[d] ?? 0))}
+      style={`fill:${s.faded ? 'none' : `color-mix(in srgb, ${s.color} 22%, transparent)`};stroke:${s.color}`}
+      stroke-width={s.faded ? 1.5 : 2}
+      stroke-dasharray={s.faded ? '4 3' : undefined}
+      stroke-linejoin="round"
+    />
+  ))}
+  {now && dims.map((d, i) => {
+    const [x, y] = pt(i, now.scores[d] ?? 0);
+    return <circle cx={x} cy={y} r="3.2" style={`fill:${now.color}`} />;
+  })}
+  {labels.map((l) =>
+    l.mid || !l.l2 ? (
+      <text x={l.x} y={l.y + (l.mid ? (l.y < cy ? -2 : 9) : 4)} text-anchor={l.anchor} font-size="11.5" font-weight={l.up ? 700 : 400} style={`fill:${l.up ? 'var(--accent)' : 'var(--text-2)'}`}>{l.full}{l.tail}</text>
+    ) : (
+      <text text-anchor={l.anchor} font-size="11.5" font-weight={l.up ? 700 : 400} style={`fill:${l.up ? 'var(--accent)' : 'var(--text-2)'}`}>
+        <tspan x={l.x} y={l.y - 2}>{l.l1}</tspan><tspan x={l.x} dy="13">{l.l2}{l.tail}</tspan>
+      </text>
+    ),
+  )}
+</svg>

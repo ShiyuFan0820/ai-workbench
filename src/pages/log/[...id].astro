@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import LogChips from '../../components/LogChips.astro';
+import T from '../../components/T.astro';
+import { getData } from '../../lib/data';
+import { AREA_COLOR } from '../../lib/view';
+import { addDays } from '../../lib/dates';
+import { L, dDate, dDateWeek, dShort, ev } from '../../i18n';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('logs');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { ds } = await getData();
+const l = ds.logs.find((x) => x.id === entry.id)!;
+const range = `${dShort(addDays(l.date, -4))} – ${dShort(l.date)}`;
+---
+<Base title={l.type === '日' ? dDate(l.date) : L(`周记录 ${range}`, `Weekly ${range}`)} section="log">
+  <a href="/log/" class="mb-2 inline-flex items-center gap-1 text-[15px]" style="color:var(--c-task)"><Icon name="back" size={14} /><T zh="记录" en="Log" /></a>
+  <div class="hero !mb-3">
+    <div>
+      <div class="kicker" style={`color:${l.type === '周' ? AREA_COLOR.growth : AREA_COLOR.log}`}><T v={ev(l.type)} /></div>
+      <h1>{l.type === '日' ? <T v={dDateWeek(l.date)} /> : range}</h1>
+    </div>
+  </div>
+  <div class="mb-5"><LogChips log={l} ds={ds} /></div>
+  <div class="md-cards prose max-w-3xl"><Content /></div>
+</Base>

@@ -1,0 +1,190 @@
+---
+// 资源（2026-12-15 重排）。
+// 首页：总览（一共多少、用过多少、能发客户的多少、5 个架子各多少）→ 最近用过 4 份 → 5 个架子，每个架子露 3 份。
+// 架子页：一行一份。搜索框和右上角的小开关直接在这一页里筛。
+import T from './T.astro';
+import Icon from './Icon.astro';
+import OpenLocal from './OpenLocal.astro';
+import { getData } from '../lib/data';
+import { RESOURCE_CATEGORIES, DOMAINS, QUICK_TAGS, CLIENT_OK_TAG } from '../lib/enums';
+import { CATEGORY_SLUG, sortResources } from '../lib/resources';
+import type { Resource } from '../lib/schema';
+import type { IconName } from '../lib/icons.ts';
+import { L, dAgo, ev } from '../i18n';
+
+interface Props {
+  /** 不传就是首页 */
+  category?: (typeof RESOURCE_CATEGORIES)[number];
+}
+const { category } = Astro.props;
+const { ds, d } = await getData();
+const { today } = d;
+const use = d.resourceUse;
+const ICON: Record<string, IconName> = { 演示: 'play', 话术与口径: 'summary', 实施与开发: 'bolt', 方法与模板: 'resource', 学习: 'growth' };
+const inCat = (c: string) => sortResources(ds.resources.filter((r) => r.category === c), use);
+const all = sortResources(ds.resources, use);
+const list = category ? inCat(category) : all;
+const used = ds.resources.filter((r) => use[r.id]?.lastUsed).sort((a, b) => use[b.id].lastUsed!.localeCompare(use[a.id].lastUsed!) || use[b.id].count - use[a.id].count);
+const tagN = (t: string) => ds.resources.filter((r) => r.tags.includes(t)).length;
+const usedLine = (r: Resource) => {
+  const u = use[r.id];
+  return u?.lastUsed ? L(`${dAgo(u.lastUsed, today).zh} · ${u.count} 次`, `${dAgo(u.lastUsed, today).en} · ${u.count}×`) : L('还没用过', 'Not used yet');
+};
+const shelfLine = (r: Resource) => {
+  const u = use[r.id];
+  const when = u?.lastUsed ? L(`${dAgo(u.lastUsed, today).zh}用过`, `used ${dAgo(u.lastUsed, today).en}`) : L('还没用过', 'not used yet');
+  return r.pinned ? L(`置顶 · ${when.zh}`, `Pinned · ${when.en}`) : when;
+};
+// 一行里中间那一列：置顶、领域、标签（「可给客户」单独一列）
+const tagsOf = (r: Resource) => [...(r.pinned ? ['置顶'] : []), ...r.domains, ...r.tags.filter((t) => t !== CLIENT_OK_TAG)].slice(0, 3).join(' · ');
+// 架子页右上角：这个架子里出现过的领域，按十大领域的固定顺序
+const domainN = new Map<string, number>();
+for (const r of list) for (const dm of r.domains) domainN.set(dm, (domainN.get(dm) ?? 0) + 1);
+const domains = DOMAINS.filter((dm) => domainN.has(dm));
+---
+<div class="head flex-wrap">
+  {category && <span class="kind"><Icon name={ICON[category]} size={20} /></span>}
+  <div class="min-w-0">
+    {category && <div class="crumb"><a href="/resources/"><T zh="资源" en="Resources" /></a> ›</div>}
+    <h1>{category ? <T v={ev(category)} /> : <T zh="资源" en="Resources" />}<small>{list.length}</small></h1>
+  </div>
+  {category ? (
+    domains.length > 1 && (
+      <div class="seg ml-auto" data-res-seg="domain">
+        <button type="button" data-tag="" aria-current="true"><T zh="全部" en="All" /><span>{list.length}</span></button>
+        {domains.map((dm) => <button type="button" data-tag={dm}>{dm}<span>{domainN.get(dm)}</span></button>)}
+      </div>
+    )
+  ) : (
+    <label class="rsearch ml-auto">
+      <Icon name="search" size={15} />
+      <input type="search" id="res-q" placeholder="Search resources / 搜索资源" autocomplete="off" />
+    </label>
+  )}
+</div>
+
+{list.length === 0 && <div class="card hint !mt-0"><T zh="这里还没有资料。在对话里提到用过或学过的资料，Claude 会建卡片。" en="Nothing here yet. Mention material you used or learned in chat and Claude will add a card." /></div>}
+
+{!category && list.length > 0 && (
+  <>
+    <section class="card ov">
+      <div class="ov-nums">
+        <div class="ov-num acc"><b>{ds.resources.length}</b><span><T zh="份资料" en="Items" /></span></div>
+        <div class="ov-num"><b>{used.length}</b><span><T zh="用过" en="Used" /></span></div>
+        <div class="ov-num"><b>{tagN(CLIENT_OK_TAG)}</b><span><T zh="可以发客户" en="Client-ready" /></span></div>
+      </div>
+      <div class="ov-rt">
+        <div class="cells" style={`--n:${RESOURCE_CATEGORIES.length}`}>
+          {RESOURCE_CATEGORIES.map((c) => (
+            <a class="cells-i" href={`/resources/category/${CATEGORY_SLUG[c]}/`}><div class="nm"><T v={ev(c)} /></div><div class="ct">{inCat(c).length}</div></a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <div id="res-home">
+      {used.length > 0 && (
+        <>
+          <div class="sec-h flex-wrap">
+            <h2><T zh="最近用过" en="Recently used" /></h2>
+            <div class="seg ml-auto" data-res-seg="quick">
+              {QUICK_TAGS.filter((t) => tagN(t) > 0).map((t) => <button type="button" data-tag={t}>{t === CLIENT_OK_TAG ? <T zh="可以发客户" en="Client-ready" /> : t}<span>{tagN(t)}</span></button>)}
+            </div>
+          </div>
+          <div class="rtiles">
+            {used.slice(0, 4).map((r) => (
+              <a class="card rtile" href={`/resources/${r.id}/`} title={r.title}>
+                <span class="kind"><Icon name={ICON[r.category]} size={18} /></span>
+                <div class="min-w-0"><div class="t">{r.title}</div><div class="s"><T v={ev(r.category)} /> · <T v={usedLine(r)} /></div></div>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div class="sec-h"><h2><T zh="架子" en="Shelves" /><em>{RESOURCE_CATEGORIES.length}</em></h2></div>
+      {RESOURCE_CATEGORIES.map((c) => {
+        const items = inCat(c);
+        return (
+          <section class="card shelf-row">
+            <a class="nm" href={`/resources/category/${CATEGORY_SLUG[c]}/`}><span class="kind"><Icon name={ICON[c]} size={18} /></span><span class="truncate"><T v={ev(c)} /></span></a>
+            {items.slice(0, 3).map((r) => (
+              <a class="it" href={`/resources/${r.id}/`} title={r.title}><div class="t">{r.title}</div><div class="s"><T v={shelfLine(r)} /></div></a>
+            ))}
+            {Array.from({ length: Math.max(0, 3 - items.length) }, () => <span class="it max-md:hidden" aria-hidden="true"></span>)}
+            <a class="all" href={`/resources/category/${CATEGORY_SLUG[c]}/`}><b>{items.length}</b><span><T zh="全部 ›" en="All ›" /></span></a>
+          </section>
+        );
+      })}
+    </div>
+  </>
+)}
+
+<!-- 一行一份：架子页直接显示；首页平时收着，搜索或点开关时才出来 -->
+<div id="res-list" hidden={!category}>
+  {!category && <div class="sec-h"><h2><T zh="找到" en="Found" /><em id="res-n">0</em></h2><button type="button" class="more" id="res-clear"><T zh="清空 ×" en="Clear ×" /></button></div>}
+  {list.map((r) => (
+    <div class="card-wrap" data-row data-tags={[...r.domains, ...r.tags].join('|')} data-text={`${r.title} ${r.summary ?? ''} ${r.tags.join(' ')} ${r.domains.join(' ')} ${r.category}`.toLowerCase()}>
+      <a class="prow res" href={`/resources/${r.id}/`} title={r.title}>
+        <span class="kind sm"><Icon name={ICON[r.category]} size={13} /></span>
+        <div class="t">{r.title}</div>
+        <div class="s">{category ? tagsOf(r) : <><T v={ev(r.category)} />{tagsOf(r) && ` · ${tagsOf(r)}`}</>}</div>
+        <span class="ok">{r.tags.includes(CLIENT_OK_TAG) && <T zh="可给客户" en="Client-ready" />}</span>
+        <span class:list={['m', r.local && 'md:pr-8']}><T v={usedLine(r)} /></span>
+      </a>
+      {r.local && <OpenLocal path={r.local} />}
+    </div>
+  ))}
+  <div class="card hint" id="res-none" hidden><T zh="没有找到" en="Nothing found" /></div>
+</div>
+
+<script>
+  // 搜索框 + 小开关：都是在已经列好的行里筛，不用联网
+  const listBox = document.getElementById('res-list');
+  const home = document.getElementById('res-home');
+  const q = document.getElementById('res-q') as HTMLInputElement | null;
+  if (listBox) {
+    const rows = Array.from(listBox.querySelectorAll<HTMLElement>('[data-row]'));
+    const none = document.getElementById('res-none');
+    const count = document.getElementById('res-n');
+    const segBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-res-seg] > button'));
+    let tag = '';
+    const apply = () => {
+      const text = (q?.value ?? '').trim().toLowerCase();
+      const filtering = !!text || !!tag;
+      if (home) {
+        home.hidden = filtering;
+        listBox.hidden = !filtering;
+      }
+      let n = 0;
+      for (const el of rows) {
+        const ok = (!text || el.dataset.text!.includes(text)) && (!tag || el.dataset.tags!.split('|').includes(tag));
+        el.hidden = !ok;
+        if (ok) n++;
+      }
+      if (count) count.textContent = String(n);
+      if (none) none.hidden = n > 0;
+      segBtns.forEach((b) => ((b.dataset.tag ?? '') === tag ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    };
+    q?.addEventListener('input', apply);
+    segBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const t = b.dataset.tag ?? '';
+        // 架子页的「全部」是一个选项；首页的开关再点一下就关掉
+        tag = home && tag === t ? '' : t;
+        apply();
+      }),
+    );
+    document.getElementById('res-clear')?.addEventListener('click', () => {
+      tag = '';
+      if (q) q.value = '';
+      apply();
+    });
+  }
+</script>
+
+<style>
+  #res-list .card-wrap + .card-wrap {
+    margin-top: 7px;
+  }
+</style>

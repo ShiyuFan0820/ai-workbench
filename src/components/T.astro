@@ -1,0 +1,13 @@
+---
+// 双语文字：<T zh="进行中" en="In progress" /> 或 <T v={L(...)} />。两种语言都输出，CSS 按 data-lang 显示一种。
+import type { L } from '../i18n';
+
+interface Props {
+  zh?: string;
+  en?: string;
+  v?: L | string | number;
+}
+const { zh, en, v } = Astro.props;
+const val = v !== undefined ? (typeof v === 'object' ? v : { zh: String(v), en: String(v) }) : { zh: zh ?? '', en: en ?? zh ?? '' };
+---
+{val.zh === val.en ? val.zh : <Fragment><span class="t-zh">{val.zh}</span><span class="t-en">{val.en}</span></Fragment>}

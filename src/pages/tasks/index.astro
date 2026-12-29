@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import TaskBoard from '../../ui/TaskBoard.tsx';
+import { getData } from '../../lib/data';
+import { forBrowser } from '../../lib/browser-data';
+import { L } from '../../i18n';
+
+// 三栏（我要动 / 等别人 / 以后再说）都在 TaskBoard 里：构建时按构建日期渲染，浏览器打开时按当天重算
+const { ds, d } = await getData();
+---
+<Base title={L('任务', 'Tasks')} section="tasks" live>
+  <TaskBoard client:load ds={forBrowser(ds)} builtFor={d.today} />
+</Base>

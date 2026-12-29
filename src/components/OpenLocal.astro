@@ -1,0 +1,18 @@
+---
+// 📁 按钮：用本地打开器在 Finder 打开本机文件夹或文件（只在电脑上显示）。
+import Icon from './Icon.astro';
+import T from './T.astro';
+import type { L } from '../i18n';
+import { localHref } from '../lib/links';
+
+interface Props {
+  path: string;
+  /** 显示文字；不传就只显示图标 */
+  label?: L | string;
+  class?: string;
+}
+const { path, label, class: cls } = Astro.props;
+---
+<a class:list={['open-local', label && 'with-label', cls]} href={localHref(path)} title={`在 Finder 中打开：${path}`} aria-label={`在 Finder 中打开 ${path}`}>
+  <Icon name="project" size={13} />{label && <span><T v={label} /></span>}
+</a>

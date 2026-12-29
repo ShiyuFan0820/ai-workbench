@@ -1,0 +1,131 @@
+---
+// 资源列表的筛选和排序。标签分三组，减少一排排的小 chip：
+//   领域（单选，常驻）· 产品（单选，常驻）· 可给客户 / Q&A / 英文（开关，常驻）· 主题（单选，收在"主题 ▾"里）
+// 几组之间是"同时满足"。排序是一个按钮，点一下换一种。
+// 条目要写 data-filter="标签1|标签2" 和 data-s-<排序 key>；没有 JS 时按默认顺序全部显示。
+import T from './T.astro';
+import { PRODUCT_TAGS, QUICK_TAGS, UNFILTERED_TAGS, DOMAINS } from '../lib/enums';
+import type { L } from '../i18n';
+
+interface Props {
+  target: string;
+  /** 这一页出现过的标签和次数，按次数排好 */
+  tags: { tag: string; count: number }[];
+  /** 这一页出现过的领域和次数，按十大领域的固定顺序 */
+  domains?: { tag: string; count: number }[];
+  sorts: { key: string; label: L; dir?: 'asc' | 'desc' }[];
+}
+const { target, tags, domains = [], sorts } = Astro.props;
+const products = tags.filter((t) => PRODUCT_TAGS.includes(t.tag));
+const quick = QUICK_TAGS.map((q) => tags.find((t) => t.tag === q)).filter((t) => !!t);
+// 领域已经自成一组，别再在"主题"里出现一遍
+const topics = tags.filter((t) => !PRODUCT_TAGS.includes(t.tag) && !QUICK_TAGS.includes(t.tag) && !UNFILTERED_TAGS.includes(t.tag) && !DOMAINS.includes(t.tag as (typeof DOMAINS)[number]));
+---
+<div class="res-tools" data-res-tools={target}>
+  <div class="chips-row sub-filters">
+    {domains.map((t) => <button type="button" data-group="domain" data-tag={t.tag} class="dm">{t.tag}<span class="ml-1 opacity-60">{t.count}</span></button>)}
+    {domains.length > 0 && products.length > 0 && <span class="sep" aria-hidden="true"></span>}
+    {products.map((t) => <button type="button" data-group="product" data-tag={t.tag}>{t.tag}<span class="ml-1 opacity-60">{t.count}</span></button>)}
+    {products.length > 0 && quick.length > 0 && <span class="sep" aria-hidden="true"></span>}
+    {quick.map((t) => <button type="button" data-group="quick" data-tag={t.tag}>{t.tag}<span class="ml-1 opacity-60">{t.count}</span></button>)}
+    {topics.length > 0 && (
+      <>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" data-more aria-expanded="false"><T zh="主题" en="Topics" /><span data-topic-name></span> ▾</button>
+      </>
+    )}
+    {sorts.length > 1 && (
+      <>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" data-sort-cycle>
+          ↕ {sorts.map((s, i) => <span data-sort-label={s.key} hidden={i !== 0}><T v={s.label} /></span>)}
+        </button>
+      </>
+    )}
+  </div>
+  {topics.length > 0 && (
+    <div class="chips-row sub-filters topic-panel" data-topics hidden>
+      {topics.map((t) => <button type="button" data-group="topic" data-tag={t.tag}>{t.tag}<span class="ml-1 opacity-60">{t.count}</span></button>)}
+    </div>
+  )}
+  <script type="application/json" data-sorts set:html={JSON.stringify(sorts.map((s) => ({ key: s.key, dir: s.dir ?? 'asc' })))} />
+</div>
+
+<style>
+  .dm[aria-current='true'] {
+    color: var(--purple);
+  }
+  .topic-panel {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-res-tools]').forEach((bar) => {
+    const box = document.getElementById(bar.dataset.resTools!);
+    if (!box) return;
+    const items = Array.from(box.children) as HTMLElement[];
+    const tagBtns = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-tag]'));
+    const moreBtn = bar.querySelector<HTMLButtonElement>('[data-more]');
+    const panel = bar.querySelector<HTMLElement>('[data-topics]');
+    const topicName = bar.querySelector<HTMLElement>('[data-topic-name]');
+    const sortBtn = bar.querySelector<HTMLButtonElement>('[data-sort-cycle]');
+    const sorts: { key: string; dir: string }[] = JSON.parse(bar.querySelector('[data-sorts]')?.textContent || '[]');
+    let product = '';
+    let domain = '';
+    let topic = '';
+    const quick = new Set<string>();
+    let sortIdx = 0;
+
+    const apply = () => {
+      for (const b of tagBtns) {
+        const t = b.dataset.tag!;
+        const g = b.dataset.group;
+        const on = g === 'product' ? t === product : g === 'domain' ? t === domain : g === 'topic' ? t === topic : quick.has(t);
+        on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+      }
+      if (topicName) topicName.textContent = topic ? `：${topic}` : '';
+      if (moreBtn) topic ? moreBtn.setAttribute('aria-current', 'true') : moreBtn.removeAttribute('aria-current');
+      const need = [product, domain, topic, ...quick].filter(Boolean);
+      for (const el of items) {
+        const tags = (el.dataset.filter ?? '').split('|');
+        el.hidden = !need.every((t) => tags.includes(t));
+      }
+    };
+    const sort = () => {
+      const s = sorts[sortIdx];
+      if (!s) return;
+      bar.querySelectorAll<HTMLElement>('[data-sort-label]').forEach((l) => (l.hidden = l.dataset.sortLabel !== s.key));
+      const key = `s${s.key[0].toUpperCase()}${s.key.slice(1)}`;
+      const dir = s.dir === 'desc' ? -1 : 1;
+      const sorted = [...items].sort((a, b) => {
+        const x = a.dataset[key] ?? '';
+        const y = b.dataset[key] ?? '';
+        if (!x || !y) return Number(!x) - Number(!y);
+        return dir * x.localeCompare(y, 'zh');
+      });
+      box.append(...sorted);
+    };
+
+    tagBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const t = b.dataset.tag!;
+        if (b.dataset.group === 'product') product = product === t ? '' : t;
+        else if (b.dataset.group === 'domain') domain = domain === t ? '' : t;
+        else if (b.dataset.group === 'topic') topic = topic === t ? '' : t;
+        else quick.has(t) ? quick.delete(t) : quick.add(t);
+        apply();
+      }),
+    );
+    moreBtn?.addEventListener('click', () => {
+      const open = panel!.hidden;
+      panel!.hidden = !open;
+      moreBtn.setAttribute('aria-expanded', String(open));
+    });
+    sortBtn?.addEventListener('click', () => {
+      sortIdx = (sortIdx + 1) % sorts.length;
+      sort();
+    });
+  });
+</script>

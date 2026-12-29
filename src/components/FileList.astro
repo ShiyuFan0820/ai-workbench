@@ -1,0 +1,53 @@
+---
+// 文件与资料列表：文档页、仓库文件、网页链接、本机文件 / 文件夹，各带打开方式。
+import Icon from './Icon.astro';
+import T from './T.astro';
+import type { Doc, FileRef } from '../lib/schema';
+import { extOf, resolveHref } from '../lib/links';
+
+interface Props {
+  docs?: Doc[];
+  files?: FileRef[];
+}
+const { docs = [], files = [] } = Astro.props;
+const BADGE: Record<string, { label: string; color: string }> = {
+  doc: { label: 'DOC', color: 'var(--c-project)' },
+  pdf: { label: 'PDF', color: 'var(--red)' },
+  mp4: { label: 'MP4', color: 'var(--purple)' },
+  mov: { label: 'MOV', color: 'var(--purple)' },
+  m4a: { label: 'M4A', color: 'var(--purple)' },
+  pptx: { label: 'PPT', color: 'var(--orange)' },
+  xlsx: { label: 'XLS', color: 'var(--green)' },
+  docx: { label: 'DOCX', color: 'var(--c-task)' },
+  html: { label: 'HTML', color: 'var(--c-task)' },
+  md: { label: 'MD', color: 'var(--c-project)' },
+  zip: { label: 'ZIP', color: 'var(--text-2)' },
+  txt: { label: 'TXT', color: 'var(--text-2)' },
+  folder: { label: '', color: 'var(--c-client)' },
+  web: { label: 'URL', color: 'var(--c-resource)' },
+};
+const rows = [
+  ...docs.map((d) => ({ label: d.title, href: `docs/${d.id}`, badge: BADGE.doc })),
+  ...files.map((f) => {
+    const { kind } = resolveHref(f.href);
+    const ext = extOf(f.href);
+    const badge = BADGE[ext] ?? (kind === 'local' ? BADGE.folder : kind === 'web' ? BADGE.web : { label: ext.toUpperCase() || 'FILE', color: 'var(--text-2)' });
+    return { label: f.label, href: f.href, badge };
+  }),
+];
+---
+{rows.length === 0 && <div class="hint"><T zh="还没有文件" en="No files yet" /></div>}
+{rows.map((r) => {
+  const { kind, url } = resolveHref(r.href);
+  return (
+    <a class:list={['line file-row', kind === 'local' && 'is-local']} href={url} target={kind === 'web' || kind === 'repo' ? '_blank' : undefined} rel="noopener" title={r.href}>
+      <span class="grid h-[30px] w-[30px] flex-none place-items-center rounded-lg text-[9px] font-bold text-white" style={`background:${r.badge.color}`}>
+        {r.badge.label || <Icon name="project" size={14} />}
+      </span>
+      <span class="grow truncate text-[14px]">{r.label}</span>
+      <span class="flex-none text-[11.5px] text-ink-3">
+        {kind === 'local' ? <T zh="本机打开" en="Open locally" /> : kind === 'doc' ? <T zh="在线阅读" en="Read" /> : kind === 'repo' ? <T zh="在线打开" en="Open" /> : <T zh="网页" en="Web" />}
+      </span>
+    </a>
+  );
+})}

@@ -1,0 +1,40 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Attrs from '../../components/Attrs.astro';
+import OpenLocal from '../../components/OpenLocal.astro';
+import T from '../../components/T.astro';
+import { getData } from '../../lib/data';
+import { AREA_COLOR, nameMaps } from '../../lib/view';
+import { L, dDate } from '../../i18n';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { ds } = await getData();
+const names = nameMaps(ds);
+const doc = entry.data;
+const back = doc.project ? { href: `/projects/${doc.project}/#files`, label: names.projects[doc.project] } : { href: '/resources/', label: '资源' };
+---
+<Base title={doc.title} section={doc.project ? 'projects' : 'resources'}>
+  <a href={back.href} class="mb-2 inline-flex items-center gap-1 text-[15px]" style="color:var(--c-task)"><Icon name="back" size={14} />{back.label}</a>
+  <div class="hero !mb-2">
+    <div>
+      <div class="kicker" style={`color:${AREA_COLOR.project}`}><T zh="文档" en="Document" /></div>
+      <h1>{doc.title}</h1>
+    </div>
+    {doc.source && <div class="actions"><OpenLocal path={doc.source} label={L('打开原文件', 'Open original')} /></div>}
+  </div>
+  <Attrs
+    items={[
+      { k: L('项目', 'Project'), v: doc.project && names.projects[doc.project], href: doc.project && `/projects/${doc.project}/` },
+      { k: L('类别', 'Area'), v: doc.client && names.clientOf(doc.client), href: doc.client && `/clients/${doc.client}/` },
+      { k: L('日期', 'Date'), v: doc.date && dDate(doc.date) },
+    ]}
+  />
+  <div class="md-cards prose max-w-4xl"><Content /></div>
+</Base>

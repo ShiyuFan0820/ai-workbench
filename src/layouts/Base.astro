@@ -1,0 +1,189 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import T from '../components/T.astro';
+import MarkdownEnhance from '../components/MarkdownEnhance.astro';
+import SearchPalette from '../components/SearchPalette.astro';
+import { getData } from '../lib/data';
+import { asL, L, type L as LT } from '../i18n';
+
+interface Props {
+  title: LT | string;
+  /** 当前所在板块，用于高亮导航 */
+  section: 'home' | 'tasks' | 'clients' | 'projects' | 'resources' | 'growth' | 'log' | 'more';
+  /** 页面内容在浏览器里按当天重算（首页、任务池），不需要"刷新到今天"的提示 */
+  live?: boolean;
+}
+
+const { title, section, live = false } = Astro.props;
+// 截图和调试时用 WORKBENCH_TODAY 固定了日期，浏览器里也别换成真实的今天
+const dayFixed = !!process.env.WORKBENCH_TODAY;
+const pageTitle = asL(title);
+const { ds, d } = await getData();
+
+const nav = [
+  { key: 'home', href: '/', label: L('今天', 'Today'), icon: 'summary', color: 'var(--c-task)' },
+  { key: 'tasks', href: '/tasks/', label: L('任务', 'Tasks'), icon: 'task', color: 'var(--c-task)', count: d.inProgress.length + d.checking.length + d.poolDated.length + d.poolUndated.length },
+  { key: 'projects', href: '/projects/', label: L('项目', 'Projects'), icon: 'project', color: 'var(--c-project)', count: d.activeProjects.length },
+  { key: 'clients', href: '/clients/', label: L('类别', 'Areas'), icon: 'client', color: 'var(--c-client)', count: ds.clients.length },
+  { key: 'resources', href: '/resources/', label: L('资源', 'Resources'), icon: 'resource', color: 'var(--c-resource)', count: ds.resources.length },
+  { key: 'growth', href: '/growth/', label: L('成长', 'Growth'), icon: 'growth', color: 'var(--c-growth)' },
+  { key: 'log', href: '/log/', label: L('记录', 'Log'), icon: 'log', color: 'var(--c-log)' },
+] as const;
+
+const tabs = [
+  { key: 'home', href: '/', label: L('今天', 'Today'), icon: 'summary' },
+  { key: 'tasks', href: '/tasks/', label: L('任务', 'Tasks'), icon: 'task' },
+  { key: 'projects', href: '/projects/', label: L('项目', 'Projects'), icon: 'project' },
+  { key: 'clients', href: '/clients/', label: L('类别', 'Areas'), icon: 'client' },
+  { key: 'more', href: '/more/', label: L('更多', 'More'), icon: 'more' },
+] as const;
+const moreSections = ['resources', 'growth', 'log', 'more'];
+const tabActive = (key: string) => key === section || (key === 'more' && moreSections.includes(section));
+---
+<!doctype html>
+<html lang="zh-CN" data-day={d.today} data-live={live ? '' : undefined} data-day-fixed={dayFixed ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{pageTitle.zh} · AI Workbench</title>
+    <meta name="title-zh" content={`${pageTitle.zh} · AI Workbench`} />
+    <meta name="title-en" content={`${pageTitle.en} · AI Workbench`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // 外观和语言：localStorage 里存；外观没有就跟随系统，语言默认英文
+      try {
+        const h = document.documentElement;
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') h.dataset.theme = t;
+        if (localStorage.getItem('lang') !== 'zh') {
+          h.dataset.lang = 'en';
+          h.lang = 'en';
+          document.title = document.querySelector('meta[name="title-en"]').content;
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="side">
+        <div class="flex items-center gap-2.5 px-2.5 pb-5">
+          <span class="brand-mark">W</span>
+          <b class="text-[15px]">AI Workbench</b>
+        </div>
+        <button type="button" class="search-btn" data-open-search>
+          <Icon name="search" size={15} />
+          <T zh="搜索" en="Search" />
+          <kbd>⌘K</kbd>
+        </button>
+        {nav.map((n) => (
+          <a class="nav-item" href={n.href} aria-current={n.key === section ? 'page' : undefined}>
+            <Icon name={n.icon} size={19} style={`color:${n.color}`} />
+            <T v={n.label} />
+            {'count' in n && <span class="count num">{n.count}</span>}
+          </a>
+        ))}
+        <div class="mt-auto grid gap-1.5 px-1">
+          <div class="lang-seg" role="group" aria-label="Language">
+            <button type="button" data-set-lang="zh">中文</button>
+            <button type="button" data-set-lang="en">EN</button>
+          </div>
+          <button type="button" class="theme-toggle nav-item w-full cursor-pointer border-0 bg-transparent text-left text-[13px] text-ink-2" style="font:inherit">
+            <Icon name="auto" size={17} />
+            <span data-theme-label></span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="content">
+          <!-- 页面数据不是今天的（例如昨天打开后一直没刷新）时提示 -->
+          <div class="stale-bar" hidden>
+            <span><T zh="页面数据是" en="This page shows data for" /> <b data-stale-day></b><T zh="的，" en=". " /></span>
+            <button type="button" onclick="location.reload()"><T zh="刷新到今天" en="Refresh to today" /></button>
+          </div>
+          <slot />
+        </div>
+      </main>
+
+      <MarkdownEnhance />
+      <SearchPalette />
+      <!-- 手机上没有侧栏：右上角一个搜索按钮 -->
+      <button type="button" class="search-fab" data-open-search aria-label="搜索 Search"><Icon name="search" size={18} /></button>
+
+      <nav class="tabs" aria-label="主导航">
+        {tabs.map((t) => (
+          <a class="tab" href={t.href} aria-current={tabActive(t.key) ? 'page' : undefined}>
+            <Icon name={t.icon} size={24} />
+            <T v={t.label} />
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <script>
+      const root = document.documentElement;
+
+      // 外观切换：跟随系统 → 浅色 → 深色
+      const order = ['auto', 'light', 'dark'] as const;
+      const labels = {
+        zh: { auto: '外观：跟随系统', light: '外观：浅色', dark: '外观：深色' },
+        en: { auto: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark' },
+      };
+      const theme = (): (typeof order)[number] => (root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : 'auto');
+      const lang = (): 'zh' | 'en' => (root.dataset.lang === 'en' ? 'en' : 'zh');
+      const paint = () => {
+        document.querySelectorAll('[data-theme-label]').forEach((el) => (el.textContent = labels[lang()][theme()]));
+        document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang())));
+      };
+      document.querySelectorAll('.theme-toggle').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const next = order[(order.indexOf(theme()) + 1) % order.length];
+          if (next === 'auto') delete root.dataset.theme;
+          else root.dataset.theme = next;
+          try {
+            if (next === 'auto') localStorage.removeItem('theme');
+            else localStorage.setItem('theme', next);
+          } catch {}
+          paint();
+          document.dispatchEvent(new CustomEvent('themechange'));
+        }),
+      );
+
+      // 页面数据日期和新加坡今天不一致就提示刷新（每分钟检查一次，跨过午夜也会提示）
+      const checkStale = () => {
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        const day = root.dataset.day ?? today;
+        const bar = document.querySelector<HTMLElement>('.stale-bar');
+        if (!bar || root.hasAttribute('data-live') || root.hasAttribute('data-day-fixed')) return;
+        bar.hidden = day === today;
+        const label = bar.querySelector('[data-stale-day]');
+        if (label) label.textContent = `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`;
+      };
+      checkStale();
+      setInterval(checkStale, 60_000);
+      addEventListener('focus', checkStale);
+
+      // 收起的块展开时，里面的流程图要按现在的宽度重新排
+      document.querySelectorAll('details.fold').forEach((el) => el.addEventListener('toggle', () => dispatchEvent(new Event('resize'))));
+
+      // 语言切换：中文 / EN
+      document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.setLang === 'en' ? 'en' : 'zh';
+          if (next === 'en') root.dataset.lang = 'en';
+          else delete root.dataset.lang;
+          root.lang = next === 'en' ? 'en' : 'zh-CN';
+          document.title = document.querySelector<HTMLMetaElement>(`meta[name="title-${next}"]`)!.content;
+          try {
+            localStorage.setItem('lang', next);
+          } catch {}
+          paint();
+          document.dispatchEvent(new CustomEvent('langchange'));
+        }),
+      );
+      paint();
+    </script>
+  </body>
+</html>

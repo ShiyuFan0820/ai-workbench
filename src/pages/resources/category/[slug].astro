@@ -1,0 +1,15 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ResourceGrid from '../../../components/ResourceGrid.astro';
+import { RESOURCE_CATEGORIES } from '../../../lib/enums';
+import { CATEGORY_SLUG } from '../../../lib/resources';
+import { ev } from '../../../i18n';
+
+export function getStaticPaths() {
+  return RESOURCE_CATEGORIES.map((category) => ({ params: { slug: CATEGORY_SLUG[category] }, props: { category } }));
+}
+const { category } = Astro.props;
+---
+<Base title={ev(category)} section="resources">
+  <ResourceGrid category={category} />
+</Base>

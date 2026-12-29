@@ -1,0 +1,222 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Attrs from '../../components/Attrs.astro';
+import CardHead from '../../components/CardHead.astro';
+import { FlagRow } from '../../ui/FlagRow.tsx';
+import RoiBlock from '../../components/RoiBlock.astro';
+import TLine, { type TLItem } from '../../components/TLine.astro';
+import StageLine from '../../components/StageLine.astro';
+import FileList from '../../components/FileList.astro';
+import OpenLocal from '../../components/OpenLocal.astro';
+import { getData } from '../../lib/data';
+import { addDays } from '../../lib/dates';
+import { STAGES } from '../../lib/enums';
+import { Logo } from '../../ui/Logo.tsx';
+import Collapse from '../../components/Collapse.astro';
+import { byUrgency, isOpen, taskLane } from '../../lib/rules';
+import { AREA_COLOR, nameMaps } from '../../lib/view';
+import T from '../../components/T.astro';
+import { L, dRel, dShort, ev } from '../../i18n';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { ds, d } = await getData();
+const { today } = d;
+const names = nameMaps(ds);
+const p = ds.projects.find((x) => x.id === entry.id)!;
+const si = STAGES.indexOf(p.stage);
+const flags = d.flags.filter((f) => f.ref?.type === 'projects' && f.ref.id === p.id);
+const tasks = d.tasks.filter((v) => v.task.project === p.id && isOpen(v)).sort(byUrgency);
+const milestones = [...p.milestones].sort((a, b) => a.date.localeCompare(b.date));
+const NODE_STATE: Record<string, { color: string; label: ReturnType<typeof L> }> = {
+  完成: { color: 'var(--text-3)', label: L('完成', 'Done') },
+  取消: { color: 'var(--text-3)', label: L('取消', 'Cancelled') },
+  改期: { color: 'var(--orange)', label: L('改期', 'Rescheduled') },
+};
+const cases = ds.cases.filter((c) => c.project === p.id);
+const docs = ds.docs.filter((x) => x.project === p.id);
+// 2026-12-14 改版：最上面回答「走到哪了、下一步是什么、文件在哪」，长的说明放在下面
+const owner = p.kind === 'internal' ? 'internal' : p.client;
+const nextM = milestones.filter((m) => m.status === '计划').sort((a, b) => a.date.localeCompare(b.date))[0];
+const mineTasks = tasks.filter((v) => taskLane(v) !== 'waiting');
+const waitingCount = tasks.length - mineTasks.length;
+const lastStage = [...p.stage_history].sort((a, b) => b.date.localeCompare(a.date))[0];
+const subZh = [p.start && `${dShort(p.start)} 开始`, p.domains.join('、'), p.status !== '进行中' && p.status, !p.ai && '非 AI 项目'].filter(Boolean).join(' · ');
+const subEn = [p.start && `Since ${dShort(p.start)}`, p.domains.map((x) => ev(x).en).join(', '), p.status !== '进行中' && ev(p.status).en, !p.ai && 'Non-AI project'].filter(Boolean).join(' · ');
+const sub = subZh;
+// 「最近发生了什么」只列写了内容的那几天；一条有内容的都没有，才列只是提到它的日子
+const allItems = d.projectTimeline[p.id];
+const happened = allItems.some((it) => it.lines.length) ? allItems.filter((it) => it.lines.length) : allItems;
+// 2026-12-15 重排：最上面一条回答走到第几步、下一步；节点、待办、每天的记录排在同一根线上
+const weekAgo = addDays(today, -7);
+const waitName = (w?: string) => (w ?? '对方').split(/[（(，,]/)[0].trim().slice(0, 10) || '对方';
+const waitPill = (v: (typeof tasks)[number]) => ({ text: L(`等${waitName(v.task.waiting_on)}`, 'Waiting'), cls: 'wait' });
+const datePill = (date: string) => ({ text: dRel(date, today), cls: date <= addDays(today, 1) ? 'red' : 'acc' });
+const dated: (TLItem & { at: string })[] = [
+  ...milestones.filter((m) => m.status === '计划').map((m) => ({ at: m.date, d: dShort(m.date), text: m.title, pill: datePill(m.date), small: m.date < today ? L('日期已过，结果待补', 'Date passed — result TBD') : undefined })),
+  ...tasks.filter((v) => v.task.due).map((v) => ({ at: v.task.due!, d: dShort(v.task.due!), text: v.task.title, href: `/tasks/${v.task.id}/`, pill: taskLane(v) === 'waiting' ? waitPill(v) : datePill(v.task.due!) })),
+].sort((a, b) => b.at.localeCompare(a.at));
+const nextItems: TLItem[] = [
+  ...tasks.filter((v) => !v.task.due).reverse().map((v) => ({ d: L('待办', 'To do'), text: v.task.title, href: `/tasks/${v.task.id}/`, pill: taskLane(v) === 'waiting' ? waitPill(v) : undefined })),
+  ...dated,
+];
+const pastItems: TLItem[] = [
+  ...milestones.filter((m) => m.status !== '计划').map((m) => ({ at: m.date, d: dShort(m.date), cls: 'node' as const, text: m.title, small: L(`${NODE_STATE[m.status] ? `节点${NODE_STATE[m.status].label.zh}` : m.status}${m.result ? ` · ${m.result}` : ''}`, `${NODE_STATE[m.status] ? `Milestone ${(NODE_STATE[m.status].label.en ?? m.status).toLowerCase()}` : ev(m.status).en}${m.result ? ` · ${m.result}` : ''}`) })),
+  ...p.stage_history.map((h) => ({ at: h.date, d: dShort(h.date), cls: 'node' as const, text: L(`阶段从「${h.from}」到「${h.to}」`, `${ev(h.from).en} → ${ev(h.to).en}`), small: h.reason })),
+  ...happened.map((it) => ({
+    at: it.date,
+    d: dShort(it.date),
+    cls: (it.date >= weekAgo ? 'new' : '') as 'new' | '',
+    text: it.lines[0] ?? L('当天记录提到了它，点开看全文', 'Mentioned in this log — open to read'),
+    small: it.lines.length > 1 ? L(`${it.logType === '周' ? '周记录：' : ''}${it.lines.slice(1).join('；')}`, `${it.logType === '周' ? 'Weekly: ' : ''}${it.lines.slice(1).join('; ')}`) : it.logType === '周' ? L('周记录', 'Weekly') : undefined,
+    href: `/log/${it.logId}/`,
+  })),
+].sort((a, b) => b.at.localeCompare(a.at));
+const sections = [...(entry.body ?? '').matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim());
+const roiTodo = flags.filter((f) => f.kind === 'baseline-missing' || f.kind === 'roi-missing').length;
+---
+<Base title={p.title} section="projects">
+  <div class="head">
+    <Logo owner={owner} name={names.clientOf(p.client)} size="lg" />
+    <div class="min-w-0">
+      <div class="crumb">
+        {p.kind === 'internal'
+          ? <><a href="/projects/"><T zh="项目" en="Projects" /></a> › <T zh="内部" en="Internal" /> · <T v={ev(names.ownerOf(p))} /></>
+          : <><a href={`/clients/${p.client}/`}>{names.clientOf(p.client)}</a> › <a href="/projects/"><T zh="项目" en="Projects" /></a></>}
+      </div>
+      <h1>{p.title}</h1>
+      {sub && <div class="sub"><T zh={subZh} en={subEn} /></div>}
+    </div>
+    {p.folder && <div class="acts"><OpenLocal path={p.folder} label={L('打开文件夹', 'Open folder')} /></div>}
+  </div>
+
+  <section class="card topband">
+    <div class="min-w-0">
+      <div class="k">
+        <T zh="走到哪了 · " en="Stage · " /><T v={ev(p.stage)} /><T zh={`（8 步里的第 ${si + 1} 步）`} en={` (step ${si + 1} of 8)`} />
+        {lastStage && <> · {dShort(lastStage.date)} <T zh={`从「${lastStage.from}」到「${lastStage.to}」`} en={`${ev(lastStage.from).en} → ${ev(lastStage.to).en}`} /></>}
+      </div>
+      <div class="mt-3"><StageLine at={si} /></div>
+    </div>
+    <div class="rt">
+      <div class="k"><T zh="下一步" en="Next" /></div>
+      {nextM ? (
+        <>
+          <div class="v">{nextM.title}</div>
+          <div class="w"><span style={nextM.date < today ? 'color:var(--red)' : undefined}>{dShort(nextM.date)} · <T v={dRel(nextM.date, today)} />{nextM.date < today && <T zh="（日期已过，结果待补）" en=" (date passed, result TBD)" />}</span> · <T zh={`${tasks.length} 件待办`} en={`${tasks.length} open tasks`} />{waitingCount > 0 && <T zh={`，其中 ${waitingCount} 件等别人`} en={`, ${waitingCount} waiting`} />}</div>
+        </>
+      ) : mineTasks[0] ? (
+        <>
+          <div class="v">{mineTasks[0].task.title}</div>
+          <div class="w"><T zh={`${tasks.length} 件待办`} en={`${tasks.length} open tasks`} />{waitingCount > 0 && <T zh={`，其中 ${waitingCount} 件等别人`} en={`, ${waitingCount} waiting`} />}</div>
+        </>
+      ) : tasks[0] ? (
+        <>
+          <div class="v"><T zh={`等${tasks[0].task.waiting_on ?? '对方'}`} en={`Waiting on ${tasks[0].task.waiting_on ?? 'them'}`} /></div>
+          <div class="w">{tasks[0].task.title}</div>
+        </>
+      ) : (
+        <div class="v todo"><T zh="待补" en="TBD" /></div>
+      )}
+    </div>
+  </section>
+
+  <div class="split eq">
+    <div class="stack">
+      <section class="card grow1" id="files">
+        <CardHead icon="resource" color={AREA_COLOR.client} label={L('文件与资料', 'Files')} right={`${docs.length + p.files.length}`} />
+        <Collapse limit={5}><FileList docs={docs} files={p.files} /></Collapse>
+        {cases.map((c) => (
+          <a class="line" href={`/growth/case/${c.id}/`}>
+            <span class="ic" style={`color:${AREA_COLOR.growth}`}><Icon name="sparkle" size={13} /></span>
+            <span class="grow truncate text-[14px]">Case study：{c.title}</span><span class="end"><T v={ev(c.status)} /></span>
+          </a>
+        ))}
+      </section>
+      {flags.length > 0 && (
+        <section class="card">
+          <CardHead icon="bell" color={AREA_COLOR.client} label={L('提醒', 'Alerts')} right={`${flags.length}`} />
+          <Collapse limit={3}>{flags.map((f) => <FlagRow flag={f} today={today} subject={p.title} />)}</Collapse>
+        </section>
+      )}
+    </div>
+
+    <div class="stack">
+      <section class="card grow1">
+        <CardHead icon="log" color={AREA_COLOR.log} label={L('时间线', 'Timeline')} />
+        <TLine next={nextItems} past={pastItems} today={today} />
+      </section>
+    </div>
+  </div>
+
+  <!-- 项目说明：需求、方案流程图、数据与集成、风险。流程图需要横向空间，所以用整行宽度；平时收起 -->
+  <details class="foldrow" id="about">
+    <summary><b><T zh="项目说明" en="About this project" /></b><span class="who">{sections.join(' · ')}</span><span class="go"><T zh="展开" en="Show" /></span></summary>
+    <div class="body">
+      <Attrs
+        items={[
+          p.kind === 'internal' ? { k: L('内部项目', 'Internal'), v: ev(names.ownerOf(p)) } : { k: L('类别', 'Area'), v: names.clientOf(p.client), href: `/clients/${p.client}/` },
+          { k: L('行业', 'Industry'), v: p.industry },
+          { k: L('领域', 'Domains'), v: p.domains.length ? L(p.domains.join(' · '), p.domains.map((x) => ev(x).en).join(' · ')) : undefined, required: true },
+          { k: L('状态', 'Status'), v: ev(p.status), color: p.status === '进行中' ? AREA_COLOR.task : 'var(--text-3)' },
+          { k: L('开始', 'Start'), v: p.start && dShort(p.start), required: true },
+          { k: L('截止', 'Due'), v: p.due && dShort(p.due), required: true },
+          ...(p.ai ? [] : [{ k: L('类型', 'Type'), v: L('非 AI 项目', 'Non-AI project') }]),
+          ...p.tags.map((t) => ({ k: '#', v: t })),
+        ]}
+      />
+      <div class="project-body md-cards prose"><Content /></div>
+    </div>
+  </details>
+  {p.ai && (
+    <details class="foldrow !mt-2" id="roi-fold">
+      <summary><b><T zh="ROI 与指标" en="ROI & metrics" /></b><span class="who">{roiTodo > 0 && <T zh={`还缺 ${roiTodo} 项`} en={`${roiTodo} missing`} />}</span><span class="go"><T zh="展开" en="Show" /></span></summary>
+      <div class="body md-cards prose"><RoiBlock roi={p.roi} r={d.roi[p.id]} /></div>
+    </details>
+  )}
+</Base>
+
+<script>
+  // 收起的块：网址带 #roi 这类锚点时自动打开；打开时让流程图按新宽度重排
+  const openFor = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    const fold = target && target.closest<HTMLDetailsElement>('details.foldrow');
+    if (fold && !fold.open) {
+      fold.open = true;
+      target.scrollIntoView({ block: 'start' });
+    }
+  };
+  document.querySelectorAll<HTMLDetailsElement>('details.foldrow').forEach((el) =>
+    el.addEventListener('toggle', () => {
+      if (!el.open) return;
+      dispatchEvent(new Event('resize'));
+      if (!el.dataset.drawn) {
+        el.dataset.drawn = '1';
+        document.dispatchEvent(new Event('themechange'));
+      }
+    }),
+  );
+  openFor();
+  addEventListener('hashchange', openFor);
+</script>
+
+<style is:global>
+  /* §9 正文 8 段的顺序；未知标题排最后 */
+  .project-body > .md-sec,
+  .project-body > .md-loose {
+    order: 9;
+  }
+  .project-body > [data-title="需求"] { order: 1; }
+  .project-body > [data-title="方案 Workflow"] { order: 2; }
+  .project-body > [data-title="数据与集成"] { order: 3; }
+  .project-body > [data-title="交付物与链接"] { order: 4; }
+  .project-body > [data-title="风险与卡点"] { order: 7; }
+</style>

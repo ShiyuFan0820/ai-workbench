@@ -1,0 +1,20 @@
+---
+import T from './T.astro';
+import type { Dataset, Log } from '../lib/schema';
+import { AREA_COLOR, nameMaps } from '../lib/view';
+
+interface Props {
+  log: Log;
+  ds: Dataset;
+}
+const { log, ds } = Astro.props;
+const names = nameMaps(ds);
+const resTitle = (id: string) => ds.resources.find((r) => r.id === id)?.title ?? id;
+---
+<div class="flex flex-wrap gap-1.5">
+  {log.clients.map((id) => <a class="chip tint max-w-full whitespace-normal break-words" style={`color:${AREA_COLOR.client}`} href={`/clients/${id}/`}>{names.clientOf(id)}</a>)}
+  {log.projects.map((id) => <a class="chip tint max-w-full whitespace-normal break-words" style={`color:${AREA_COLOR.project}`} href={`/projects/${id}/`}>{names.projects[id]}</a>)}
+  {log.resources.map((id) => <a class="chip tint max-w-full whitespace-normal break-words" style={`color:${AREA_COLOR.resource}`} href={`/resources/${id}/`}>{resTitle(id)}</a>)}
+  {log.focus.map((n) => <span class="chip tint" style={`color:${AREA_COLOR.growth}`}><T zh={`本月重点 ${n}`} en={`Focus ${n}`} /></span>)}
+  {log.skills.map((s) => <span class="chip">{s}</span>)}
+</div>

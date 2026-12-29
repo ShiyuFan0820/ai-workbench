@@ -1,0 +1,163 @@
+---
+import Base from '../../layouts/Base.astro';
+import StageLine from '../../components/StageLine.astro';
+import Stg from '../../components/Stg.astro';
+import { Logo } from '../../ui/Logo.tsx';
+import { getData } from '../../lib/data';
+import { nameMaps } from '../../lib/view';
+import { isOpen, type ProjectRow } from '../../lib/rules';
+import T from '../../components/T.astro';
+import { L, dAgo, dRel } from '../../i18n';
+
+const { ds, d } = await getData();
+const { today } = d;
+const names = nameMaps(ds);
+// 2026-12-15 重排：最上面总览，下面每段只露几个，其余点「全部」才展开（分组和排序在 rules.ts 的 projectRows）
+const of = (g: ProjectRow['group']) => d.projectRows.filter((r) => r.group === g);
+const [soon, active, stale, inactive] = [of('soon'), of('active'), of('stale'), of('inactive')];
+const LIMIT = { active: 6, stale: 4 };
+const KINDS = ['', 'client', 'internal'] as const;
+const overview = (kind: string) => {
+  const rows = d.projectRows.filter((r) => !kind || r.project.kind === kind);
+  const live = rows.filter((r) => r.group !== 'inactive');
+  const counts: Record<string, number> = {};
+  for (const r of live) counts[r.project.stage] = (counts[r.project.stage] ?? 0) + 1;
+  return { live: live.length, soon: rows.filter((r) => r.group === 'soon').length, stale: rows.filter((r) => r.group === 'stale').length, counts };
+};
+const kindCount = (k: string) => d.projectRows.filter((r) => r.project.kind === k).length;
+const openOf = (id: string) => d.tasks.filter((v) => isOpen(v) && v.task.project === id).length;
+const owner = (r: ProjectRow) => (r.project.kind === 'internal' ? 'internal' : r.project.client);
+const paused = inactive.filter((r) => r.project.status === '暂停').length;
+---
+<Base title={L('项目', 'Projects')} section="projects">
+  <div class="head flex-wrap">
+    <div><h1><T zh="项目" en="Projects" /><small>{ds.projects.length}</small></h1></div>
+    <div class="seg ml-auto" id="project-tools">
+      <button type="button" data-kind="" aria-current="true"><T zh="全部" en="All" /><span>{ds.projects.length}</span></button>
+      <button type="button" data-kind="client"><T zh="客户" en="Area" /><span>{kindCount('client')}</span></button>
+      <button type="button" data-kind="internal"><T zh="内部" en="Internal" /><span>{kindCount('internal')}</span></button>
+    </div>
+  </div>
+
+  {ds.projects.length === 0 && <div class="card hint !mt-0"><T zh="还没有项目。在对话里说起新项目，Claude 会建项目页。" en="No projects yet. Mention a new project in chat and Claude will add it." /></div>}
+
+  {ds.projects.length > 0 && KINDS.map((k) => {
+    const o = overview(k);
+    return (
+      <section class="card ov" data-ov={k} hidden={k !== ''}>
+        <div class="ov-nums">
+          <div class="ov-num acc"><b>{o.live}</b><span><T zh="在做" en="Active" /></span></div>
+          <div class="ov-num"><b>{o.soon}</b><span><T zh="这几天有日期" en="Dated soon" /></span></div>
+          <div class="ov-num"><b>{o.stale}</b><span><T zh="两周没动" en="Idle 2 weeks" /></span></div>
+        </div>
+        <div class="ov-rt"><StageLine counts={o.counts} /></div>
+      </section>
+    );
+  })}
+
+  <div id="project-groups">
+    <section data-group="soon" hidden={soon.length === 0}>
+      <div class="sec-h"><h2><T zh="这几天有日期" en="Dated soon" /><em data-count>{soon.length}</em></h2></div>
+      {soon.map((r) => (
+        <a class="prow" href={`/projects/${r.project.id}/`} data-kind={r.project.kind} title={r.project.title}>
+          <Logo owner={owner(r)} name={names.ownerOf(r.project)} size="sm" />
+          <div class="t">{r.project.title}</div>
+          <div class="s">{r.soon!.label}</div>
+          <Stg stage={r.project.stage} />
+          <span class:list={['m', r.soon!.date < today ? 'red' : 'acc']}><T v={dRel(r.soon!.date, today)} /></span>
+        </a>
+      ))}
+    </section>
+
+    <section data-group="active" data-limit={LIMIT.active} hidden={active.length === 0}>
+      <div class="sec-h"><h2><T zh="在做" en="Active" /><em data-count>{active.length}</em></h2><button type="button" class="more" data-more></button></div>
+      {active.map((r) => (
+        <a class="prow" href={`/projects/${r.project.id}/`} data-kind={r.project.kind} title={r.project.title}>
+          <Logo owner={owner(r)} name={names.ownerOf(r.project)} size="sm" />
+          <div class="t">{r.project.title}</div>
+          <div class="s">{openOf(r.project.id) > 0 ? <T zh={`${openOf(r.project.id)} 待办`} en={`${openOf(r.project.id)} open`} /> : <T zh="没有待办" en="No open tasks" />}</div>
+          <Stg stage={r.project.stage} />
+          <span class="m">{r.lastActivity && <T v={dAgo(r.lastActivity, today)} />}</span>
+        </a>
+      ))}
+    </section>
+
+    <section data-group="stale" data-limit={LIMIT.stale} hidden={stale.length === 0}>
+      <div class="sec-h"><h2><T zh="两周没动" en="Idle 2 weeks" /><em data-count>{stale.length}</em></h2><button type="button" class="more" data-more></button></div>
+      {stale.map((r) => (
+        <a class="prow dim" href={`/projects/${r.project.id}/`} data-kind={r.project.kind} title={r.project.title}>
+          <Logo owner={owner(r)} name={names.ownerOf(r.project)} size="sm" />
+          <div class="t">{r.project.title}</div>
+          <div class="s">{openOf(r.project.id) > 0 && <T zh={`${openOf(r.project.id)} 待办`} en={`${openOf(r.project.id)} open`} />}</div>
+          <Stg stage={r.project.stage} />
+          <span class:list={['m', (r.idleDays ?? 0) >= 30 && 'red']}><T zh={`${r.idleDays} 天`} en={`${r.idleDays}d`} /></span>
+        </a>
+      ))}
+    </section>
+
+    <section data-group="inactive" hidden={inactive.length === 0}>
+      <details class="foldrow">
+        <summary>
+          <b><T zh="暂停 / 完成" en="Paused / done" /><em data-count>{inactive.length}</em></b>
+          <span class="who"><T zh={`暂停 ${paused} 个 · 完成 ${inactive.length - paused} 个`} en={`${paused} paused · ${inactive.length - paused} done`} /></span>
+          <span class="go"><T zh="展开" en="Show" /></span>
+        </summary>
+        <div class="body">
+          {inactive.map((r) => (
+            <a class="prow dim" href={`/projects/${r.project.id}/`} data-kind={r.project.kind} title={r.project.title}>
+              <Logo owner={owner(r)} name={names.ownerOf(r.project)} size="sm" />
+              <div class="t">{r.project.title}</div>
+              <div class="s"></div>
+              <Stg stage={r.project.stage} status={r.project.status} />
+              <span class="m">{r.lastActivity && <T v={dAgo(r.lastActivity, today)} />}</span>
+            </a>
+          ))}
+        </div>
+      </details>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // 筛选（全部 / 客户 / 内部）+ 每段只露前几个，点「全部 N」展开
+  const bar = document.getElementById('project-tools');
+  const box = document.getElementById('project-groups');
+  if (bar && box) {
+    let kind = '';
+    const open = new Set<string>();
+    const kindBtns = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-kind]'));
+    const apply = () => {
+      kindBtns.forEach((b) => (b.dataset.kind === kind ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      document.querySelectorAll<HTMLElement>('[data-ov]').forEach((el) => (el.hidden = el.dataset.ov !== kind));
+      box.querySelectorAll<HTMLElement>('section[data-group]').forEach((sec) => {
+        const group = sec.dataset.group!;
+        const limit = Number(sec.dataset.limit) || Infinity;
+        const expanded = open.has(group);
+        let n = 0;
+        sec.querySelectorAll<HTMLElement>('.prow[data-kind]').forEach((el) => {
+          const match = !kind || el.dataset.kind === kind;
+          if (match) n++;
+          el.hidden = !match || (!expanded && n > limit);
+        });
+        sec.querySelector('[data-count]')!.textContent = String(n);
+        sec.hidden = n === 0;
+        const more = sec.querySelector<HTMLButtonElement>('[data-more]');
+        if (more) {
+          more.hidden = n <= limit;
+          more.innerHTML = expanded
+            ? '<span class="t-zh">收起</span><span class="t-en">Show less</span>'
+            : `<span class="t-zh">全部 ${n} ›</span><span class="t-en">All ${n} ›</span>`;
+        }
+      });
+    };
+    kindBtns.forEach((b) => b.addEventListener('click', () => ((kind = b.dataset.kind ?? ''), apply())));
+    box.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const g = b.closest<HTMLElement>('section[data-group]')!.dataset.group!;
+        open.has(g) ? open.delete(g) : open.add(g);
+        apply();
+      }),
+    );
+    apply();
+  }
+</script>

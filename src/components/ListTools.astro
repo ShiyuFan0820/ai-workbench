@@ -1,0 +1,62 @@
+---
+// 列表页的筛选和排序 chips（不按日期变化的列表用这个；任务池在 src/ui/TaskBoard.tsx 里自己做）。
+// 用法：列表容器写 id，每个条目写
+//   data-filter="值1|值2"   —— 可被哪些筛选值选中
+//   data-s-<key>="排序值"    —— 每种排序一个；空值永远排最后
+// 没有 JS 时列表按默认顺序全部显示。
+import T from './T.astro';
+import type { L } from '../i18n';
+
+interface Props {
+  /** 列表容器的 id */
+  target: string;
+  filters?: { value: string; label: L | string; count?: number }[];
+  sorts?: { key: string; label: L; dir?: 'asc' | 'desc' }[];
+}
+const { target, filters = [], sorts = [] } = Astro.props;
+---
+<div class="chips-row sub-filters list-tools" data-list-tools={target}>
+  {filters.map((f) => (
+    <button type="button" data-f={f.value}><T v={f.label} />{f.count !== undefined && <span class="ml-1 opacity-60">{f.count}</span>}</button>
+  ))}
+  {filters.length > 0 && sorts.length > 0 && <span class="sep" aria-hidden="true"></span>}
+  {sorts.map((s, i) => (
+    <button type="button" data-sort={s.key} data-dir={s.dir ?? 'asc'} aria-current={i === 0 ? 'true' : undefined}><T v={s.label} /></button>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-list-tools]').forEach((bar) => {
+    const box = document.getElementById(bar.dataset.listTools!);
+    if (!box) return;
+    const items = Array.from(box.children) as HTMLElement[];
+    const filterBtns = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-f]'));
+    const sortBtns = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-sort]'));
+    let filter: string | null = null;
+
+    const applyFilter = () => {
+      filterBtns.forEach((b) => (b.dataset.f === filter ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      for (const el of items) el.hidden = !!filter && !(el.dataset.filter ?? '').split('|').includes(filter);
+    };
+    const applySort = (btn: HTMLButtonElement) => {
+      sortBtns.forEach((b) => (b === btn ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      const key = `s${btn.dataset.sort![0].toUpperCase()}${btn.dataset.sort!.slice(1)}`;
+      const dir = btn.dataset.dir === 'desc' ? -1 : 1;
+      const sorted = [...items].sort((a, b) => {
+        const x = a.dataset[key] ?? '';
+        const y = b.dataset[key] ?? '';
+        if (!x || !y) return Number(!x) - Number(!y);
+        return dir * x.localeCompare(y, 'zh');
+      });
+      box.append(...sorted);
+    };
+
+    filterBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        filter = filter === b.dataset.f ? null : b.dataset.f!;
+        applyFilter();
+      }),
+    );
+    sortBtns.forEach((b) => b.addEventListener('click', () => applySort(b)));
+  });
+</script>

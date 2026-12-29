@@ -1,0 +1,17 @@
+---
+// 1–5 分的小折线（技能历史趋势）
+interface Props {
+  values: (number | undefined)[];
+  color: string;
+}
+const { values, color } = Astro.props;
+const W = 64;
+const H = 18;
+const pts = values
+  .map((v, i) => (v === undefined ? null : [values.length === 1 ? W / 2 : (i * W) / (values.length - 1), H - ((v - 1) / 4) * (H - 4) - 2]))
+  .filter(Boolean) as number[][];
+---
+<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+  {pts.length > 1 && <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" style={`stroke:${color}`} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />}
+  {pts.map(([x, y]) => <circle cx={x} cy={y} r="2" style={`fill:${color}`} />)}
+</svg>

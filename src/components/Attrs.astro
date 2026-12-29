@@ -1,0 +1,31 @@
+---
+// 详情页顶部的属性区（spec §5）：把 frontmatter 显示成小标签。值为空时显示"待补"。
+import T from './T.astro';
+import type { L } from '../i18n';
+
+export interface Attr {
+  k: L | string;
+  v?: L | string | number;
+  href?: string;
+  color?: string;
+  /** 值为空时是否显示（显示为"待补"） */
+  required?: boolean;
+}
+interface Props {
+  items: Attr[];
+}
+const isEmpty = (v: Attr['v']) => v === undefined || v === '' || (typeof v === 'object' && !v.zh);
+const items = Astro.props.items.filter((a) => !isEmpty(a.v) || a.required);
+---
+<div class="attrs">
+  {items.map((a) => {
+    const empty = isEmpty(a.v);
+    const Tag = a.href && !empty ? 'a' : 'span';
+    return (
+      <Tag class="attr" href={a.href && !empty ? a.href : undefined}>
+        <span class="k"><T v={a.k} /></span>
+        <span class:list={['v', empty && 'todo']} style={a.color && !empty ? `color:${a.color}` : undefined}>{empty ? <T zh="待补" en="TBD" /> : <T v={a.v!} />}</span>
+      </Tag>
+    );
+  })}
+</div>

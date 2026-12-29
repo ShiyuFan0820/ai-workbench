@@ -1,0 +1,14 @@
+---
+// 内联 SVG 图标。颜色用 currentColor，由外层 style/color 控制。图标在 src/lib/icons.ts。
+import { ICONS, type IconName } from '../lib/icons.ts';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+  style?: string;
+}
+
+const { name, size = 18, class: cls, style } = Astro.props;
+---
+<span class:list={['icon', cls]} style={`width:${size}px;height:${size}px;${style ?? ''}`} set:html={ICONS[name]} />

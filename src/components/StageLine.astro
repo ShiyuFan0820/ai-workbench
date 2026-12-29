@@ -1,0 +1,26 @@
+---
+// 阶段线：8 个阶段一排，圆点、名字、数对在一条中线上。
+// 传 counts：每个阶段有几个（总览用）；传 at：走到第几个阶段（项目页用，走过的实心、当前的带圈）。
+import T from './T.astro';
+import { STAGES } from '../lib/enums';
+import { ev } from '../i18n';
+
+interface Props {
+  counts?: Record<string, number>;
+  at?: number;
+}
+const { counts, at } = Astro.props;
+const prog = at !== undefined;
+---
+<div class:list={['stline', prog && 'prog']}>
+  {prog && at > 0 && <i class="fill" style={`width:${(at / (STAGES.length - 1)) * 87.5}%`}></i>}
+  {STAGES.map((s, i) => {
+    const n = counts?.[s] ?? 0;
+    return (
+      <div class={prog ? (i < at ? 'done' : i === at ? 'cur' : undefined) : n ? undefined : 'zero'}>
+        <div class="nm"><T v={ev(s)} /></div>
+        {!prog && <div class="ct">{n}</div>}
+      </div>
+    );
+  })}
+</div>

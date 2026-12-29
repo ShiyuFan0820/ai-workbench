@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import ClientGrid from '../../components/ClientGrid.astro';
+import { L } from '../../i18n';
+---
+<Base title={L('休眠 · 关闭的类别', 'Dormant & closed areas')} section="clients">
+  <ClientGrid inactive />
+</Base>

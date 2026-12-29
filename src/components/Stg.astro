@@ -1,0 +1,19 @@
+---
+// 一行里的小阶段条：8 小格 + 阶段名；不在进行中的只写状态。
+import T from './T.astro';
+import { STAGES } from '../lib/enums';
+import { ev } from '../i18n';
+
+interface Props {
+  stage: string;
+  /** 暂停 / 完成时写状态，不画格子 */
+  status?: string;
+}
+const { stage, status } = Astro.props;
+const si = STAGES.indexOf(stage as (typeof STAGES)[number]);
+const off = !!status && status !== '进行中';
+---
+<span class="stg">
+  {!off && si >= 0 && <i aria-hidden="true">{STAGES.map((_, i) => <u class={i <= si ? 'on' : undefined} />)}</i>}
+  <span><T v={ev(off ? status : stage)} /></span>
+</span>

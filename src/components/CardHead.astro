@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import T from './T.astro';
+import type { L } from '../i18n';
+
+interface Props {
+  icon: Parameters<typeof Icon>[0]['name'];
+  color: string;
+  label: L | string;
+  right?: L | string;
+  href?: string;
+}
+const { icon, color, label, right, href } = Astro.props;
+---
+<div class="card-h" style={`color:${color}`}>
+  <Icon name={icon} size={15} />
+  <span><T v={label} /></span>
+  {href ? (
+    <a class="right hover:text-ink-2" href={href}><T v={right ?? { zh: '全部', en: 'All' }} /><Icon name="chevron" size={11} /></a>
+  ) : (
+    right && <span class="right"><T v={right} /></span>
+  )}
+</div>

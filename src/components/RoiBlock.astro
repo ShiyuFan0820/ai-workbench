@@ -1,0 +1,131 @@
+---
+// 项目第 5 段：ROI 与指标（spec §10）。上面是三个结果数字和"改前 / 改后"对比图，下面是每个数字和来源。
+import CardHead from './CardHead.astro';
+import SourceTag from './SourceTag.astro';
+import Ring from './Ring.astro';
+import T from './T.astro';
+import type { Roi } from '../lib/schema';
+import type { RoiResult } from '../lib/roi';
+import { METRIC_LABELS_EN, listMetrics } from '../lib/roi';
+import { AREA_COLOR, money, num, pct } from '../lib/view';
+import { L, dDate, ev } from '../i18n';
+
+interface Props {
+  roi: Roi;
+  r: RoiResult;
+}
+const { roi, r } = Astro.props;
+const metrics = listMetrics(roi);
+const groupLabel: Record<string, ReturnType<typeof L>> = {
+  baseline: L('Baseline（需求）', 'Baseline (discovery)'),
+  target: L('目标（方案）', 'Targets (solution)'),
+  cost: L('成本（方案）', 'Cost (solution)'),
+  test: L('测试（构建 / Demo / 试用 / 实施）', 'Test (build / demo / pilot / implementation)'),
+  post: L('上线后（上线 / 追踪）', 'Live (go-live / adoption)'),
+  other: L('其他', 'Other'),
+};
+const groups = Object.entries(Object.groupBy(metrics, (m) => m.group));
+const big = 'big !text-[21px] sm:!text-[28px] md:!text-[34px]';
+
+/* 改前 / 改后 */
+const b = roi.baseline;
+const afterMin = roi.post.minutes_per_unit ?? roi.test.minutes_per_unit ?? roi.target.minutes_per_unit;
+const volume = roi.post.volume_per_month?.value ?? b.volume_per_month?.value;
+const afterErr = roi.post.error_rate ?? roi.target.error_rate;
+const basis = r.basis ? ev(r.basis) : L('', '');
+const compares = [
+  b.minutes_per_unit && afterMin && { label: L('每单耗时', 'Minutes per item'), before: b.minutes_per_unit.value, after: afterMin.value, unit: L('分钟', 'min') },
+  b.minutes_per_unit && afterMin && volume !== undefined && {
+    label: L('每月工时', 'Hours per month'),
+    before: (volume * b.minutes_per_unit.value) / 60,
+    after: (volume * afterMin.value) / 60,
+    unit: L('小时', 'h'),
+  },
+  b.error_rate && afterErr && { label: L('错误率', 'Error rate'), before: b.error_rate.value, after: afterErr.value, unit: L('%', '%') },
+].filter(Boolean) as { label: ReturnType<typeof L>; before: number; after: number; unit: ReturnType<typeof L> }[];
+const rings = [
+  roi.test.accuracy && { label: L('测试准确率', 'Test accuracy'), v: roi.test.accuracy.value, color: AREA_COLOR.task },
+  roi.post.adoption_rate && { label: L('采纳率', 'Adoption'), v: roi.post.adoption_rate.value, color: AREA_COLOR.project },
+  roi.target.auto_rate && { label: L('目标自动化率', 'Target automation'), v: roi.target.auto_rate.value, color: AREA_COLOR.client },
+].filter(Boolean) as { label: ReturnType<typeof L>; v: number; color: string }[];
+---
+<section class="card" style="order:5" id="roi">
+  <CardHead icon="trend" color={AREA_COLOR.project} label={L('ROI 与指标', 'ROI & metrics')} right={r.basis ? L(`按${r.basis}口径`, `Based on ${basis.en}`) : L('按阶段收集', 'Collected by stage')} />
+  <div class="grid grid-cols-3 gap-3">
+    <div><div class="mb-1 text-[13px] font-semibold" style={`color:${AREA_COLOR.project}`}><T zh="年化收益" en="Annual benefit" /></div>{r.annualBenefit !== undefined ? <div class={big}>{money(r.annualBenefit)}</div> : <div class="todo text-xl"><T zh="待补" en="TBD" /></div>}</div>
+    <div><div class="mb-1 text-[13px] font-semibold" style={`color:${AREA_COLOR.task}`}>ROI</div>{r.roi !== undefined ? <div class={big}>{pct(r.roi)}</div> : <div class="todo text-xl"><T zh="待补" en="TBD" /></div>}</div>
+    <div><div class="mb-1 text-[13px] font-semibold" style={`color:${AREA_COLOR.client}`}><T zh="回本周期" en="Payback" /></div>{r.paybackMonths !== undefined ? <div class={big}>{r.paybackMonths.toFixed(1)}<span class="u"><T zh="月" en="mo" /></span></div> : <div class="todo text-xl"><T zh="待补" en="TBD" /></div>}</div>
+  </div>
+  {r.savedHoursPerMonth !== undefined && (
+    <div class="hint mt-2">
+      <T
+        zh={`每月节省 ${num(Math.round(r.savedHoursPerMonth))} 小时${r.annualCost !== undefined ? ` · 年成本 ${money(r.annualCost)} · 总投入 ${money(r.totalInvestment!)}` : ''}`}
+        en={`Saves ${num(Math.round(r.savedHoursPerMonth))} h/month${r.annualCost !== undefined ? ` · annual cost ${money(r.annualCost)} · total investment ${money(r.totalInvestment!)}` : ''}`}
+      />
+    </div>
+  )}
+  {r.missing.length > 0 && <div class="hint mt-2"><T zh="还缺：" en="Missing: " /><span class="todo">{r.missing.join('、')}</span></div>}
+
+  {(compares.length > 0 || rings.length > 0) && (
+    <div class="mt-4 grid gap-4 rounded-2xl bg-bg p-4 md:grid-cols-[minmax(0,1fr)_auto]">
+      {compares.length > 0 && (
+        <div class="grid content-start gap-3.5">
+          <div class="flex flex-wrap items-center gap-x-3 text-[12px] text-ink-3">
+            <span class="font-semibold text-ink-2"><T zh="改前 vs 改后" en="Before vs after" /></span>
+            <span class="inline-flex items-center gap-1"><i class="inline-block h-2 w-3 rounded-sm" style="background:var(--card-2)"></i><T zh="改前" en="Before" /></span>
+            <span class="inline-flex items-center gap-1"><i class="inline-block h-2 w-3 rounded-sm" style={`background:${AREA_COLOR.project}`}></i><T zh={`改后（${r.basis ?? ''}）`} en={`After (${basis.en})`} /></span>
+          </div>
+          {compares.map((c) => {
+            const max = Math.max(c.before, c.after) || 1;
+            const drop = c.before > 0 ? Math.round((1 - c.after / c.before) * 100) : 0;
+            return (
+              <div>
+                <div class="mb-1 flex items-baseline gap-2 text-[13px]">
+                  <span class="font-semibold"><T v={c.label} /></span>
+                  {drop > 0 && <span class="chip tint !px-1.5 !py-0 !text-[11px]" style={`color:${AREA_COLOR.project}`}>−{drop}%</span>}
+                </div>
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 text-[12px]">
+                  <div class="h-3 rounded-full" style={`width:${(c.before / max) * 100}%;background:var(--card-2)`}></div>
+                  <span class="num text-ink-2">{num(Math.round(c.before * 10) / 10)} <T v={c.unit} /></span>
+                  <div class="h-3 rounded-full" style={`width:${Math.max(2, (c.after / max) * 100)}%;background:${AREA_COLOR.project}`}></div>
+                  <span class="num font-semibold">{num(Math.round(c.after * 10) / 10)} <T v={c.unit} /></span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {rings.length > 0 && (
+        <div class="flex justify-around gap-4 md:flex-col md:justify-start">
+          {rings.map((x) => (
+            <div class="text-center">
+              <span class="mx-auto block w-16" style="color:var(--text)"><Ring value={x.v / 100} color={x.color} label={`${x.v}%`} /></span>
+              <div class="mt-1 text-[11.5px] text-ink-2"><T v={x.label} /></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )}
+
+  {groups.length > 0 && <div class="mt-4 grid gap-x-6 md:grid-cols-2">
+    {groups.map(([g, list]) => (
+      <div class="mb-2">
+        <div class="mb-0.5 mt-1 text-[12px] font-semibold text-ink-3"><T v={groupLabel[g] ?? L(g, g)} /></div>
+        {list!.map((m) => (
+          <div class="line text-[14px]" title={m.metric.note}>
+            <span class="text-ink-2"><T zh={m.label} en={METRIC_LABELS_EN[m.key] ?? m.label} /></span>
+            <span class="num ml-auto whitespace-nowrap font-semibold">{num(m.metric.value)}{m.metric.unit && <span class="font-normal text-ink-2"> {m.metric.unit}</span>}<SourceTag source={m.metric.source} /></span>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>}
+  {roi.quotes.length > 0 && (
+    <div class="mt-2 grid gap-2">
+      {roi.quotes.map((q) => (
+        <blockquote class="m-0 rounded-xl bg-bg px-3 py-2 text-[14px] leading-relaxed">“{q.text}”<div class="hint !mt-1">— {q.who}{q.date && <> · <T v={dDate(q.date)} /></>}</div></blockquote>
+      ))}
+    </div>
+  )}
+</section>

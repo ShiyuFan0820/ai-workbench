@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import T from '../components/T.astro';
+import { getData } from '../lib/data';
+import { AREA_COLOR } from '../lib/view';
+import { L } from '../i18n';
+
+const { ds } = await getData();
+const links = [
+  { href: '/resources/', label: L('资源', 'Resources'), icon: 'resource', color: AREA_COLOR.resource, meta: L(`${ds.resources.length} 项`, `${ds.resources.length}`) },
+  { href: '/growth/', label: L('成长', 'Growth'), icon: 'growth', color: AREA_COLOR.growth, meta: L('目标 · 成就 · 复盘', 'Goals · achievements · reviews') },
+  { href: '/log/', label: L('记录', 'Log'), icon: 'log', color: AREA_COLOR.log, meta: L(`${ds.logs.length} 篇`, `${ds.logs.length}`) },
+] as const;
+---
+<Base title={L('更多', 'More')} section="more">
+  <div class="hero"><div><h1><T zh="更多" en="More" /></h1></div></div>
+  <section class="card mb-4">
+    {links.map((l) => (
+      <a class="line text-[16px]" href={l.href}>
+        <span class="ic" style={`color:${l.color}`}><Icon name={l.icon} size={14} /></span>
+        <span class="grow"><T v={l.label} /></span>
+        <span class="text-[13px] text-ink-2"><T v={l.meta} /></span>
+        <Icon name="chevron" size={11} class="text-ink-3" />
+      </a>
+    ))}
+  </section>
+  <section class="card grid gap-3">
+    <div class="flex items-center gap-3 text-[16px]">
+      <span class="ic" style="color:var(--text-2)"><Icon name="link" size={14} /></span>
+      <span class="grow"><T zh="语言" en="Language" /></span>
+      <div class="lang-seg w-32" role="group" aria-label="Language">
+        <button type="button" data-set-lang="zh">中文</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
+    </div>
+    <button type="button" class="theme-toggle line w-full cursor-pointer border-0 bg-transparent p-0 pt-3 text-left text-[16px] text-ink" style="font:inherit">
+      <span class="ic" style="color:var(--text-2)"><Icon name="auto" size={14} /></span>
+      <span class="grow" data-theme-label></span>
+    </button>
+  </section>
+</Base>

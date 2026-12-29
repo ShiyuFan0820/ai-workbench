@@ -1,0 +1,48 @@
+---
+// 正文增强：流程图按容器宽度选横向 / 纵向；无法解析的 mermaid 代码块用 Mermaid 兜底渲染（按需加载）。
+---
+<script>
+  function orient() {
+    document.querySelectorAll<HTMLElement>('figure.wf').forEach((f) => {
+      const need = Number(f.dataset.lrWidth);
+      f.dataset.dir = f.clientWidth >= need ? 'lr' : 'tb';
+    });
+  }
+  orient();
+  addEventListener('resize', orient);
+
+  // 正文里写的桌面路径（`~/Desktop/...`）变成可点的链接，用本地打开器打开
+  document.querySelectorAll<HTMLElement>('.prose code').forEach((code) => {
+    const text = code.textContent?.trim() ?? '';
+    if (!text.startsWith('~/Desktop/') || code.closest('pre, a')) return;
+    const a = document.createElement('a');
+    a.href = `workbench-open://open?path=${encodeURIComponent(text)}`;
+    a.className = 'local-path';
+    a.title = '在 Finder 中打开';
+    code.replaceWith(a);
+    a.append(code);
+  });
+
+  const fallback = document.querySelectorAll<HTMLElement>('pre:has(> code.language-mermaid)');
+  if (fallback.length) {
+    const sources = new Map<HTMLElement, string>();
+    const render = async () => {
+      const { default: mermaid } = await import('mermaid');
+      const root = document.documentElement;
+      const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+      mermaid.initialize({ startOnLoad: false, look: 'neo', theme: dark ? 'neo-dark' : 'neo', fontFamily: 'inherit', securityLevel: 'strict' });
+      for (const [i, el] of [...fallback].entries()) {
+        if (!sources.has(el)) sources.set(el, el.textContent ?? '');
+        try {
+          const { svg } = await mermaid.render(`mmd-${i}-${Date.now()}`, sources.get(el)!);
+          el.innerHTML = svg;
+          el.classList.add('mermaid');
+        } catch {
+          // 语法错就保留原文，方便发现问题
+        }
+      }
+    };
+    render();
+    document.addEventListener('themechange', render);
+  }
+</script>
