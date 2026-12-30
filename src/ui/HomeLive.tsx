@@ -74,7 +74,7 @@ export default function HomeLive({ ds, builtFor }: { ds: Dataset; builtFor: ISOD
   /* 2026-12-14 改版：首页只回答三件事——今天做什么、该催谁、有什么要你回一句。其余收在最下面 */
   const ownerName = (id: string) => names.clients[id];
   const owner = (t: Task) => ownerOfTask(t, ds.projects);
-  const where = (t: Task) => (t.project === PERSONAL ? same('Personal') : t.project === INTERNAL ? same('Internal') : same(names.projects[t.project] ?? t.project));
+  const where = (t: Task) => (t.project === PERSONAL ? L('个人', 'Personal') : t.project === INTERNAL ? L('内部', 'Internal') : same(names.projects[t.project] ?? t.project));
   const picks = todayPicks(d.tasks, ds.projects);
   const openCount = d.tasks.filter(isOpen).length;
   const toNudge = nudges(d.tasks, today);
