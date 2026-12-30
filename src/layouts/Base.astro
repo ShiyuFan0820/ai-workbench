@@ -136,6 +136,7 @@ const tabActive = (key: string) => key === section || (key === 'more' && moreSec
       const paint = () => {
         document.querySelectorAll('[data-theme-label]').forEach((el) => (el.textContent = labels[lang()][theme()]));
         document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang())));
+        document.querySelectorAll<HTMLInputElement>('[data-ph-zh]').forEach((el) => (el.placeholder = (lang() === 'en' ? el.dataset.phEn : el.dataset.phZh) ?? el.placeholder));
       };
       document.querySelectorAll('.theme-toggle').forEach((btn) =>
         btn.addEventListener('click', () => {

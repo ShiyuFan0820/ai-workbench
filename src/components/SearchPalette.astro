@@ -6,7 +6,7 @@ import Icon from './Icon.astro';
 <dialog class="search-dlg" aria-label="搜索">
   <div class="search-box">
     <Icon name="search" size={17} class="text-ink-3" />
-    <input type="search" placeholder="Search tasks, areas, projects, resources… / 搜索" autocomplete="off" spellcheck="false" aria-controls="search-results" />
+    <input type="search" placeholder="Search tasks, areas, projects, resources…" data-ph-zh="搜索任务、类别、项目、资源…" data-ph-en="Search tasks, areas, projects, resources…" autocomplete="off" spellcheck="false" aria-controls="search-results" />
     <kbd class="search-kbd">Esc</kbd>
   </div>
   <ul id="search-results" class="search-results" role="listbox"></ul>

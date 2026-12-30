@@ -33,38 +33,31 @@ All your work records live as simple text files, shown as one website. AI writes
 
 ## Features
 
-1. **Today's answer on the first screen.** What is in progress, what is due and what needs a follow-up.  
-   *The clever bit:* it is worked out from the dates in your records, so there is nothing to keep up to date by hand.
+1. **Today's answer on the first screen.** What is in progress, what is due and what needs a follow-up. It is worked out from the dates in your records, so nothing needs updating by hand.
 
    ![Feature 1](docs/img/02-home.png)
 
-2. **One workbench, any kind of work.** Group your work into areas, each with projects underneath, a status and a next follow-up date that reminds you when due.  
-   *The clever bit:* "area" is deliberately generic: clients for a consultant, courses for a student, products for a product manager. The same workbench fits very different jobs.
+2. **One workbench, any kind of work.** Group your work into areas, each with projects underneath, a status and a next follow-up date that reminds you when due. An area can be clients for a consultant, courses for a student or products for a product manager, so the same workbench fits very different jobs.
 
    ![Feature 2](docs/img/03-areas.png)
 
-3. **Each project page is the front door to its folder.** Stage, timeline, next step and every related file on one page.  
-   *The clever bit:* click any file or folder and it opens on your computer straight from the browser (through a small local opener), so you stop digging through folders.
+3. **Each project page is the front door to its folder.** Stage, timeline, next step and every related file on one page. Click any file or folder and it opens on your computer straight from the browser, so you stop digging through folders.
 
    ![Feature 3](docs/img/04-project.png)
 
-4. **Your best material rises to the top by itself.** A reusable library of slides, demos and documents, each linked to the real file.  
-   *The clever bit:* items are sorted by how many projects and tasks use them, so what you reuse most is always first.
+4. **Your best material rises to the top by itself.** A reusable library of slides, demos and documents, each linked to the real file. Items are sorted by how many projects and tasks use them, so what you reuse most is always first.
 
    ![Feature 4](docs/img/05-resources.png)
 
-5. **Tasks start themselves before they are due.** Tasks with a due date move to "in progress" a few days ahead.  
-   *The clever bit:* you do not have to remember when to start; the list rearranges itself as deadlines approach.
+5. **Tasks start themselves before they are due.** Tasks with a due date move to "in progress" a few days ahead. You do not have to remember when to start; the list rearranges itself as deadlines approach.
 
    ![Feature 5](docs/img/06-tasks.png)
 
-6. **See your own growth.** Monthly focus, skills and milestones.  
-   *The clever bit:* the AI fills it in from what you already tell it every day, so tracking your growth takes no extra writing.
+6. **See your own growth.** Monthly focus, skills and milestones. The AI fills it in from what you already tell it, so tracking your growth takes no extra writing.
 
    ![Feature 6](docs/img/07-growth.png)
 
-7. **Reports that are already written.** Daily logs build up; weekly and monthly summaries are generated on a schedule.  
-   *The clever bit:* because the AI has been writing your log every day, the weekly report summarises records that already exist, instead of being a memory test on Friday afternoon.
+7. **Reports that are already written.** Daily logs build up; weekly and monthly summaries are generated on a schedule. The AI has been writing your log every day, so the weekly report summarises records that already exist.
 
    ![Feature 7](docs/img/08-report.png)
 
@@ -141,7 +134,7 @@ Your records stay on your computer, or in your own private repository if you cho
 
 # AI 工作台
 
-[English](#en) | **中文**
+[English](#en) | <strong>中文</strong>
 
 一个由 AI 帮你维护的个人工作台。你只要告诉它发生了什么，记录、跟进和写报告都交给 AI。
 
@@ -149,17 +142,17 @@ Your records stay on your computer, or in your own private repository if you cho
 
 ## 开始之前
 
-- **需要 AI 助手的订阅**（Claude、ChatGPT 等），而且要能读写文件、能设定时任务。
-- **不是装上就能用，也不手动编辑。** 工作台本身是只读的，所有更新都通过 AI：你在对话里说今天做了什么，AI 写记录、排好、设提醒。
-- **日常的事交给定时任务：** 每天提醒你记录，每周、每月推送总结。
+- <strong>需要 AI 助手的订阅</strong>（Claude、ChatGPT 等），而且要能读写文件、能设定时任务。
+- <strong>不是装上就能用，也不手动编辑。</strong> 工作台本身是只读的，所有更新都通过 AI：你在对话里说今天做了什么，AI 写记录、排好、设提醒。
+- <strong>日常的事交给定时任务：</strong> 每天提醒你记录，每周、每月推送总结。
 
 ## 要解决的问题
 
-1. **资料没法沉淀复用**：每个项目的演示、PPT、笔记散在各个文件夹里，同样的东西反复重做。
-2. **项目没有跟进提醒**：下次什么时候跟进、下一步做什么，没有自动提醒。
-3. **找资料要一层层翻**：每个项目资料很多，只能一个文件夹一个文件夹找。
-4. **写报告很费时间**：周报、月报要手动把东西一样样收集起来。
-5. **看不清自己的成长**：几个月下来学了什么、做成了什么、还差什么，很难看清。
+1. <strong>资料没法沉淀复用</strong>：每个项目的演示、PPT、笔记散在各个文件夹里，同样的东西反复重做。
+2. <strong>项目没有跟进提醒</strong>：下次什么时候跟进、下一步做什么，没有自动提醒。
+3. <strong>找资料要一层层翻</strong>：每个项目资料很多，只能一个文件夹一个文件夹找。
+4. <strong>写报告很费时间</strong>：周报、月报要手动把东西一样样收集起来。
+5. <strong>看不清自己的成长</strong>：几个月下来学了什么、做成了什么、还差什么，很难看清。
 
 ## 它做什么
 
@@ -167,45 +160,38 @@ Your records stay on your computer, or in your own private repository if you cho
 
 ## 为什么好用
 
-- **永远不用填表。** 你只管说，归档交给 AI。
-- **它主动来找你。** 要跟进的、到期的、报告，按时送到，不用记着去看。
-- **文件留在原处。** 每条记录都连着真实的文件夹或文件，点一下就打开。
-- **数据是你自己的纯文本。** 全部是 Markdown 文件，放在你自己的文件夹或私有仓库里，离开工作台也能读。
+- <strong>永远不用填表。</strong> 你只管说，归档交给 AI。
+- <strong>它主动来找你。</strong> 要跟进的、到期的、报告，按时送到，不用记着去看。
+- <strong>文件留在原处。</strong> 每条记录都连着真实的文件夹或文件，点一下就打开。
+- <strong>数据是你自己的纯文本。</strong> 全部是 Markdown 文件，放在你自己的文件夹或私有仓库里，离开工作台也能读。
 
 ## 功能
 
-1. **打开第一屏，就知道今天做什么。**进行中的事、到期的事、要跟进的事。  
-   **巧妙在：**都是按记录里的日期自动算出来的，不用手动维护。
+1. <strong>打开第一屏，就知道今天做什么。</strong>进行中的事、到期的事、要跟进的事。按记录里的日期自动算出来，不用手动维护。
 
    ![功能 1](docs/img/zh/02-home.png)
 
-2. **一个工作台，什么工作都装得下。**把工作分成类别，每个类别下面放项目，各有状态和下次跟进日期，到期提醒。  
-   **巧妙在：**「类别」故意做成通用的：顾问放客户，学生放课程，产品经理放产品。同一个工作台适合很不一样的工作。
+2. <strong>一个工作台，什么工作都装得下。</strong>把工作分成类别，每个类别下面放项目，各有状态和下次跟进日期，到期提醒。类别可以是顾问的客户、学生的课程、产品经理的产品，同一个工作台适合很不一样的工作。
 
    ![功能 2](docs/img/zh/03-areas.png)
 
-3. **每个项目页就是它文件夹的大门。**阶段、时间线、下一步和所有相关资料都在一页。  
-   **巧妙在：**点任何文件或文件夹，直接从浏览器在电脑上打开（靠一个小小的本机打开器），不用再一层层翻文件夹。
+3. <strong>每个项目页就是它文件夹的大门。</strong>阶段、时间线、下一步和所有相关资料都在一页。点任何文件或文件夹，直接从浏览器在电脑上打开，不用再一层层翻。
 
    ![功能 3](docs/img/zh/04-project.png)
 
-4. **最好用的资料自己浮到最上面。**可复用的 PPT、演示、文档，每一项都连着真实文件。  
-   **巧妙在：**按被多少项目和任务用过来排序，你最常复用的永远排第一。
+4. <strong>最好用的资料自己浮到最上面。</strong>可复用的 PPT、演示、文档，每一项都连着真实文件。按被多少项目和任务用过来排序，最常复用的永远排第一。
 
    ![功能 4](docs/img/zh/05-resources.png)
 
-5. **任务快到期时自己开始。**有截止日期的任务，提前几天自动进入「进行中」。  
-   **巧妙在：**不用自己记什么时候该开始，截止日越近，列表自己往前排。
+5. <strong>任务快到期时自己开始。</strong>有截止日期的任务，提前几天自动进入「进行中」。不用自己记什么时候该开始，截止日越近，列表自己往前排。
 
    ![功能 5](docs/img/zh/06-tasks.png)
 
-6. **看见自己的成长。**每月重点、技能和里程碑。  
-   **巧妙在：**AI 从你每天本来就会说的话里整理出来，记录成长不用多写一个字。
+6. <strong>看见自己的成长。</strong>每月重点、技能和里程碑。AI 从你每天本来就会说的话里整理出来，记录成长不用多写。
 
    ![功能 6](docs/img/zh/07-growth.png)
 
-7. **报告早就写好了。**每天的记录自动沉淀，周总结、月总结按定时任务生成。  
-   **巧妙在：**因为 AI 每天都在帮你记，周报只是把已有记录汇总一下，而不是周五下午靠回忆硬凑。
+7. <strong>报告早就写好了。</strong>每天的记录自动沉淀，周总结、月总结按定时任务生成。AI 每天都在帮你记，周报只是把已有记录汇总一下。
 
    ![功能 7](docs/img/zh/08-report.png)
 
@@ -213,32 +199,32 @@ Your records stay on your computer, or in your own private repository if you cho
 
 ![工作流程](docs/img/zh/architecture.png)
 
-1. **你**用大白话告诉 AI 今天发生了什么。
-2. **AI** 把它整理成记录（类别、项目、任务、日志），存成文件。
-3. **工作台**根据这些文件重新生成，算出哪些到期、逾期、要跟进。
-4. **AI 助手里的定时任务**每天提醒你记录，每周、每月推送总结。
+1. <strong>你</strong>用大白话告诉 AI 今天发生了什么。
+2. <strong>AI</strong> 把它整理成记录（类别、项目、任务、日志），存成文件。
+3. <strong>工作台</strong>根据这些文件重新生成，算出哪些到期、逾期、要跟进。
+4. <strong>AI 助手里的定时任务</strong>每天提醒你记录，每周、每月推送总结。
 
 ## 连接你的文件夹
 
-开始之前**不需要**先整理文件。
+开始之前<strong>不需要</strong>先整理文件。
 
-- **直接用你现有的文件夹。** 工作台里每条记录只存电脑上文件或文件夹的路径，不复制、不移动任何文件。
-- **链接由 AI 帮你加。** 你说「发布会项目的 PPT 在 文稿/发布会」，AI 就把这个路径存到对应的项目或资源上，工作台里出现一个打开按钮。
-- **先从常用的开始。** 只连你经常打开的文件夹，其他的等你提到时再加。
-- **之后挪了文件**，运行 `npm run paths:check` 找出失效的链接，或者让 AI 帮你改好。
+- <strong>直接用你现有的文件夹。</strong> 工作台里每条记录只存电脑上文件或文件夹的路径，不复制、不移动任何文件。
+- <strong>链接由 AI 帮你加。</strong> 你说「发布会项目的 PPT 在 文稿/发布会」，AI 就把这个路径存到对应的项目或资源上，工作台里出现一个打开按钮。
+- <strong>先从常用的开始。</strong> 只连你经常打开的文件夹，其他的等你提到时再加。
+- <strong>之后挪了文件</strong>，运行 `npm run paths:check` 找出失效的链接，或者让 AI 帮你改好。
 
 ## 在哪里运行：本地还是云端
 
-- **默认在本地运行**：网站在你自己的电脑上生成，电脑开着时用浏览器打开看。
-- **想在手机或网上看**：把记录推到一个私有 Git 仓库，再把网站部署到静态托管（比如 Cloudflare Pages），加上登录保护。步骤写在 `docs/cloud.md`。
+- <strong>默认在本地运行</strong>：网站在你自己的电脑上生成，电脑开着时用浏览器打开看。
+- <strong>想在手机或网上看</strong>：把记录推到一个私有 Git 仓库，再把网站部署到静态托管（比如 Cloudflare Pages），加上登录保护。步骤写在 `docs/cloud.md`。
 
 ## 使用方法
 
-1. **打开工作台**：运行 `npm install`、`npm run dev`，打开 `http://localhost:4321`，先看到示例数据。 ![第 1 步](docs/img/zh/how-1.png)
-2. **开启一键打开**：运行一次 `npm run opener:install`。之后在工作台里点文件或文件夹，就直接在电脑上打开。 ![第 2 步](docs/img/zh/how-2.png)
-3. **接上你的 AI 助手**：在 Claude Code 里打开工作台文件夹（或交给你的 AI 助手），说：「读一下 CONVENTIONS.md。以后我告诉你做了什么，你就更新这个工作台。」
-4. **设好定时任务**：把 `prompts/` 里的每份提示词复制到 AI 助手的定时任务里，按下表的时间设好，把 `<WORKBENCH_PATH>` 换成你的文件夹路径。
-5. **就这样**：每天晚上回答一下 AI 的提问。记录、跟进、总结都由 AI 完成。
+1. <strong>打开工作台</strong>：运行 `npm install`、`npm run dev`，打开 `http://localhost:4321`，先看到示例数据。![第 1 步](docs/img/zh/how-1.png)
+2. <strong>开启一键打开</strong>：运行一次 `npm run opener:install`。之后在工作台里点文件或文件夹，就直接在电脑上打开。![第 2 步](docs/img/zh/how-2.png)
+3. <strong>接上你的 AI 助手</strong>：在 Claude Code 里打开工作台文件夹（或交给你的 AI 助手），说：「读一下 CONVENTIONS.md。以后我告诉你做了什么，你就更新这个工作台。」
+4. <strong>设好定时任务</strong>：把 `prompts/` 里的每份提示词复制到 AI 助手的定时任务里，按下表的时间设好，把 `<WORKBENCH_PATH>` 换成你的文件夹路径。
+5. <strong>就这样</strong>：每天晚上回答一下 AI 的提问。记录、跟进、总结都由 AI 完成。
 
 ### 定时任务
 
@@ -250,14 +236,14 @@ Your records stay on your computer, or in your own private repository if you cho
 | 月度复盘 | 每月 1 日 20:00 | `prompts/4-monthly-review.md` | 复盘上个月和自己的成长，给出 3 条本月重点 |
 
 怎么建定时任务：
-- **Claude**：在 Claude 桌面程序里直接说「建一个定时任务，每个工作日 18:30 运行这段提示词」，再粘贴提示词，Claude 会帮你设好。
-- **ChatGPT**：说「每个工作日 18:30 用这段提示词提醒我：」再粘贴提示词，或者用 App 里的 **任务** 功能。
+- <strong>Claude</strong>：在 Claude 桌面程序里直接说「建一个定时任务，每个工作日 18:30 运行这段提示词」，再粘贴提示词，Claude 会帮你设好。
+- <strong>ChatGPT</strong>：说「每个工作日 18:30 用这段提示词提醒我：」再粘贴提示词，或者用 App 里的 <strong>任务</strong> 功能。
 
 ## 整体体系的一部分
 
 AI 工作台是记录和跟进的地方，可以单独用，也是我的「My AI Work System」的一部分：
-- **SessionHub** 是干活的地方，一个 Claude Code 会话的群聊；工作台的早间提醒和复盘都发到那个群里。
-- 一份**知识库管理方法**（总仓库里的 `HANDOVER.md`），你的 AI 照着做，保证它和每个定时任务的记录写法一致。
+- <strong>SessionHub</strong> 是干活的地方，一个 Claude Code 会话的群聊；工作台的早间提醒和复盘都发到那个群里。
+- 一份<strong>知识库管理方法</strong>（总仓库里的 `HANDOVER.md`），你的 AI 照着做，保证它和每个定时任务的记录写法一致。
 
 完整的架构和怎么统一管理，见「My AI Work System」总仓库。
 
@@ -265,4 +251,4 @@ AI 工作台是记录和跟进的地方，可以单独用，也是我的「My AI
 
 记录只在你的电脑上；选了云端方案的话，在你自己的私有仓库里。
 
-**本 README 和示例工作台里出现的所有截图、人名、类别、项目和数据都是为了演示虚构的，不是真实的人、客户或工作内容。**
+<strong>本 README 和示例工作台里出现的所有截图、人名、类别、项目和数据都是为了演示虚构的，不是真实的人、客户或工作内容。</strong>

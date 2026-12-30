@@ -58,7 +58,7 @@ const domains = DOMAINS.filter((dm) => domainN.has(dm));
   ) : (
     <label class="rsearch ml-auto">
       <Icon name="search" size={15} />
-      <input type="search" id="res-q" placeholder="Search resources / 搜索资源" autocomplete="off" />
+      <input type="search" id="res-q" placeholder="Search resources" data-ph-zh="搜索资源" data-ph-en="Search resources" autocomplete="off" />
     </label>
   )}
 </div>
@@ -88,7 +88,7 @@ const domains = DOMAINS.filter((dm) => domainN.has(dm));
           <div class="sec-h flex-wrap">
             <h2><T zh="最近用过" en="Recently used" /></h2>
             <div class="seg ml-auto" data-res-seg="quick">
-              {QUICK_TAGS.filter((t) => tagN(t) > 0).map((t) => <button type="button" data-tag={t}>{t === CLIENT_OK_TAG ? <T zh="可以发客户" en="Client-ready" /> : t}<span>{tagN(t)}</span></button>)}
+              {QUICK_TAGS.filter((t) => tagN(t) > 0).map((t) => <button type="button" data-tag={t}>{t === CLIENT_OK_TAG ? <T zh="可以发客户" en="Client-ready" /> : t === '英文' ? <T zh="英文" en="English" /> : t}<span>{tagN(t)}</span></button>)}
             </div>
           </div>
           <div class="rtiles">
