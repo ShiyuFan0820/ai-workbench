@@ -4,6 +4,8 @@
 
 A personal work dashboard that AI keeps up to date for you. You only tell it what happened; AI files it, follows it up and writes your reports.
 
+Part of [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system), together with [SessionHub](https://github.com/ShiyuFan0820/sessionhub).
+
 ![Overview](docs/img/01-overview.png)
 
 ## Before you start
@@ -116,7 +118,7 @@ Problems I ran into and how I solved them.
 
 ## Part of a bigger system
 
-The AI Workbench is where work is recorded and followed up. It works on its own, but it is one part of my [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system):
+The AI Workbench is where work is recorded and followed up. It works on its own, but it is one part of [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system):
 - **[SessionHub](https://github.com/ShiyuFan0820/sessionhub)** is where work gets done: a group chat for Claude Code sessions. Morning checks and reviews from the workbench are posted there.
 - A **knowledge base method** ([`HANDOVER.md`](https://github.com/ShiyuFan0820/ai-work-system/blob/main/HANDOVER.md)) that your AI follows, so it and every scheduled task write records the same way.
 
@@ -137,6 +139,8 @@ Your records stay on your computer, or in your own private repository if you cho
 [English](#en) | <strong>中文</strong>
 
 一个由 AI 帮你维护的个人工作台。你只要告诉它发生了什么，记录、跟进和写报告都交给 AI。
+
+它是 [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system#zh) 的一部分，另一部分是 [SessionHub](https://github.com/ShiyuFan0820/sessionhub#zh)。
 
 ![总览](docs/img/zh/01-overview.png)
 
@@ -241,11 +245,11 @@ Your records stay on your computer, or in your own private repository if you cho
 
 ## 整体体系的一部分
 
-AI 工作台是记录和跟进的地方，可以单独用，也是我的「My AI Work System」的一部分：
-- <strong>SessionHub</strong> 是干活的地方，一个 Claude Code 会话的群聊；工作台的早间提醒和复盘都发到那个群里。
-- 一份<strong>知识库管理方法</strong>（总仓库里的 `HANDOVER.md`），你的 AI 照着做，保证它和每个定时任务的记录写法一致。
+AI 工作台是记录和跟进的地方，可以单独用，也是 [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system#zh) 的一部分：
+- <strong>[SessionHub](https://github.com/ShiyuFan0820/sessionhub#zh)</strong> 是干活的地方，一个 Claude Code 会话的群聊；工作台的早间提醒和复盘都发到那个群里。
+- 一份<strong>知识库管理方法</strong>（[`HANDOVER.md`](https://github.com/ShiyuFan0820/ai-work-system/blob/main/HANDOVER.md)），你的 AI 照着做，保证它和每个定时任务的记录写法一致。
 
-完整的架构和怎么统一管理，见「My AI Work System」总仓库。
+完整的架构和怎么统一管理，见总仓库 [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system#zh)。
 
 ## 隐私
 
