@@ -1,5 +1,7 @@
 # AI Workbench
 
+<a name="en"></a>**English** | [中文](#zh)
+
 A personal work dashboard that AI keeps up to date for you. You only tell it what happened; AI files it, follows it up and writes your reports.
 
 ![Overview](docs/img/01-overview.png)
@@ -135,7 +137,11 @@ Your records stay on your computer, or in your own private repository if you cho
 
 ---
 
+<a name="zh"></a>
+
 # AI 工作台
+
+[English](#en) | **中文**
 
 一个由 AI 帮你维护的个人工作台。你只要告诉它发生了什么，记录、跟进和写报告都交给 AI。
 
