@@ -1,4 +1,4 @@
-# AI Workbench (working name)
+# AI Workbench
 
 A personal work dashboard that AI keeps up to date for you. You only tell it what happened; AI files it, follows it up and writes your reports.
 
@@ -101,9 +101,11 @@ Your records stay on your computer, or in your own private repository if you cho
 
 ---
 
-# AI 工作台（暂定名）
+# AI 工作台
 
 一个由 AI 帮你维护的个人工作台。你只要告诉它发生了什么，记录、跟进和写报告都交给 AI。
+
+![总览](docs/img/01-overview.png)
 
 ## 开始之前
 
@@ -123,17 +125,19 @@ Your records stay on your computer, or in your own private repository if you cho
 
 所有工作记录都是简单的文本文件，显示成一个网站。AI 根据你的对话写记录；网站自动算出提醒和汇总；报告按定时任务自动生成。
 
-## 功能（每条配截图）
+## 功能
 
-1. **首页总览**：进行中的事、到期的事、要跟进的事，第一屏全看到。
-2. **工作类别和项目**：把工作分成几个类别，每个类别下面放子项目。类别可以是客户、产品、团队、课程，或者任何适合你工作的分法。每个类别和项目都有状态和下次跟进日期，到期提醒。
-3. **项目**：每个项目一页，阶段、时间线、下一步和所有相关资料都在一起。点任何文件或文件夹，直接在电脑上打开。
-4. **资源库**：可复用的 PPT、演示、文档，按使用频率排序。每一项都直接连着你电脑上的文件夹或文件，点一下就在访达或对应程序里打开。
-5. **任务**：有截止日期的任务，提前几天自动进入「进行中」。
-6. **成长**：每月重点、技能和里程碑，跟踪自己的进步。
-7. **报告**：每天的记录自动沉淀，周总结、月总结自动生成。
+1. **首页总览**：进行中的事、到期的事、要跟进的事，第一屏全看到。 ![功能 1](docs/img/02-home.png)
+2. **工作类别和项目**：把工作分成几个类别，每个类别下面放子项目。类别可以是客户、产品、团队、课程，或者任何适合你工作的分法。每个类别和项目都有状态和下次跟进日期，到期提醒。 ![功能 2](docs/img/03-areas.png)
+3. **项目**：每个项目一页，阶段、时间线、下一步和所有相关资料都在一起。点任何文件或文件夹，直接在电脑上打开。 ![功能 3](docs/img/04-project.png)
+4. **资源库**：可复用的 PPT、演示、文档，按使用频率排序。每一项都直接连着你电脑上的文件夹或文件，点一下就在访达或对应程序里打开。 ![功能 4](docs/img/05-resources.png)
+5. **任务**：有截止日期的任务，提前几天自动进入「进行中」。 ![功能 5](docs/img/06-tasks.png)
+6. **成长**：每月重点、技能和里程碑，跟踪自己的进步。 ![功能 6](docs/img/07-growth.png)
+7. **报告**：每天的记录自动沉淀，周总结、月总结自动生成。 ![功能 7](docs/img/08-report.png)
 
 ## 工作流程
+
+![工作流程](docs/img/architecture.png)
 
 1. **你**用大白话告诉 AI 今天发生了什么。
 2. **AI** 把它整理成记录（类别、项目、任务、日志），存成文件。
@@ -154,10 +158,10 @@ Your records stay on your computer, or in your own private repository if you cho
 - **默认在本地运行**：网站在你自己的电脑上生成，电脑开着时用浏览器打开看。
 - **想在手机或网上看**：把记录推到一个私有 Git 仓库，再把网站部署到静态托管（比如 Cloudflare Pages），加上登录保护。步骤写在 `docs/cloud.md`。
 
-## 使用方法（每步配截图）
+## 使用方法
 
-1. **打开工作台**：运行 `npm install`、`npm run dev`，打开 `http://localhost:4321`，先看到示例数据。
-2. **开启一键打开**：运行一次 `npm run opener:install`。之后在工作台里点文件或文件夹，就直接在电脑上打开。
+1. **打开工作台**：运行 `npm install`、`npm run dev`，打开 `http://localhost:4321`，先看到示例数据。 ![第 1 步](docs/img/how-1.png)
+2. **开启一键打开**：运行一次 `npm run opener:install`。之后在工作台里点文件或文件夹，就直接在电脑上打开。 ![第 2 步](docs/img/how-2.png)
 3. **接上你的 AI 助手**：在 Claude Code 里打开工作台文件夹（或交给你的 AI 助手），说：「读一下 CONVENTIONS.md。以后我告诉你做了什么，你就更新这个工作台。」
 4. **设好定时任务**：把 `prompts/` 里的每份提示词复制到 AI 助手的定时任务里，按下表的时间设好，把 `<WORKBENCH_PATH>` 换成你的文件夹路径。
 5. **就这样**：每天晚上回答一下 AI 的提问。记录、跟进、总结都由 AI 完成。
