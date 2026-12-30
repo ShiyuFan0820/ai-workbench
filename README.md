@@ -26,40 +26,33 @@ Part of [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system), tog
 
 All your work records live as simple text files, shown as one website. AI writes them from your conversations; the site calculates reminders and summaries; reports are generated on a schedule.
 
-## Why you will like it
+## Main features
 
-- **You never fill in forms.** You talk; the AI does the filing.
-- **It comes to you.** Follow-ups, due tasks and reports arrive on schedule; you do not have to remember to check.
-- **Your files stay where they are.** Every record links to the real folder or file; one click opens it.
-- **Your data is plain text you own.** Everything is Markdown files in your own folder or private repository, readable even without the workbench.
-
-## Features
-
-1. **Today's answer on the first screen.** What is in progress, what is due and what needs a follow-up. It is worked out from the dates in your records, so nothing needs updating by hand.
+1. **Home.** What is in progress, what is due and what needs a follow-up, worked out from the dates in your records.
 
    ![Feature 1](docs/img/02-home.png)
 
-2. **One workbench, any kind of work.** Group your work into areas, each with projects underneath, a status and a next follow-up date that reminds you when due. An area can be clients for a consultant, courses for a student or products for a product manager, so the same workbench fits very different jobs.
+2. **Areas.** Group your work into areas, each with projects, a status and a next follow-up date. An area can be clients, courses, products or anything else.
 
    ![Feature 2](docs/img/03-areas.png)
 
-3. **Each project page is the front door to its folder.** Stage, timeline, next step and every related file on one page. Click any file or folder and it opens on your computer straight from the browser, so you stop digging through folders.
+3. **Project pages.** Stage, timeline, next step and related files on one page; click a file or folder to open it on your computer.
 
    ![Feature 3](docs/img/04-project.png)
 
-4. **Your best material rises to the top by itself.** A reusable library of slides, demos and documents, each linked to the real file. Items are sorted by how many projects and tasks use them, so what you reuse most is always first.
+4. **Resource library.** Reusable slides, demos and documents, each linked to the real file, sorted by how many projects and tasks use them.
 
    ![Feature 4](docs/img/05-resources.png)
 
-5. **Tasks start themselves before they are due.** Tasks with a due date move to "in progress" a few days ahead. You do not have to remember when to start; the list rearranges itself as deadlines approach.
+5. **Tasks.** Tasks with a due date move to "in progress" a few days before they are due.
 
    ![Feature 5](docs/img/06-tasks.png)
 
-6. **See your own growth.** Monthly focus, skills and milestones. The AI fills it in from what you already tell it, so tracking your growth takes no extra writing.
+6. **Growth.** Monthly focus, skills and milestones, filled in by the AI from your records.
 
    ![Feature 6](docs/img/07-growth.png)
 
-7. **Reports that are already written.** Daily logs build up; weekly and monthly summaries are generated on a schedule. The AI has been writing your log every day, so the weekly report summarises records that already exist.
+7. **Logs and reports.** Daily logs, plus weekly and monthly summaries generated on a schedule.
 
    ![Feature 7](docs/img/08-report.png)
 
@@ -162,40 +155,33 @@ Your records stay on your computer, or in your own private repository if you cho
 
 所有工作记录都是简单的文本文件，显示成一个网站。AI 根据你的对话写记录；网站自动算出提醒和汇总；报告按定时任务自动生成。
 
-## 为什么好用
+## 主要功能
 
-- <strong>永远不用填表。</strong> 你只管说，归档交给 AI。
-- <strong>它主动来找你。</strong> 要跟进的、到期的、报告，按时送到，不用记着去看。
-- <strong>文件留在原处。</strong> 每条记录都连着真实的文件夹或文件，点一下就打开。
-- <strong>数据是你自己的纯文本。</strong> 全部是 Markdown 文件，放在你自己的文件夹或私有仓库里，离开工作台也能读。
-
-## 功能
-
-1. <strong>打开第一屏，就知道今天做什么。</strong>进行中的事、到期的事、要跟进的事。按记录里的日期自动算出来，不用手动维护。
+1. <strong>首页。</strong>进行中、到期、要跟进的事，按记录里的日期自动算出来。
 
    ![功能 1](docs/img/zh/02-home.png)
 
-2. <strong>一个工作台，什么工作都装得下。</strong>把工作分成类别，每个类别下面放项目，各有状态和下次跟进日期，到期提醒。类别可以是顾问的客户、学生的课程、产品经理的产品，同一个工作台适合很不一样的工作。
+2. <strong>类别。</strong>把工作分成类别，每个类别下有项目、状态和下次跟进日期。类别可以是客户、课程、产品等。
 
    ![功能 2](docs/img/zh/03-areas.png)
 
-3. <strong>每个项目页就是它文件夹的大门。</strong>阶段、时间线、下一步和所有相关资料都在一页。点任何文件或文件夹，直接从浏览器在电脑上打开，不用再一层层翻。
+3. <strong>项目页。</strong>阶段、时间线、下一步和相关资料在一页；点文件或文件夹，在电脑上直接打开。
 
    ![功能 3](docs/img/zh/04-project.png)
 
-4. <strong>最好用的资料自己浮到最上面。</strong>可复用的 PPT、演示、文档，每一项都连着真实文件。按被多少项目和任务用过来排序，最常复用的永远排第一。
+4. <strong>资源库。</strong>可复用的 PPT、演示、文档，每项连着真实文件，按被多少项目和任务用过排序。
 
    ![功能 4](docs/img/zh/05-resources.png)
 
-5. <strong>任务快到期时自己开始。</strong>有截止日期的任务，提前几天自动进入「进行中」。不用自己记什么时候该开始，截止日越近，列表自己往前排。
+5. <strong>任务。</strong>有截止日期的任务，到期前几天自动进入「进行中」。
 
    ![功能 5](docs/img/zh/06-tasks.png)
 
-6. <strong>看见自己的成长。</strong>每月重点、技能和里程碑。AI 从你每天本来就会说的话里整理出来，记录成长不用多写。
+6. <strong>成长。</strong>每月重点、技能和里程碑，由 AI 从你的记录里整理。
 
    ![功能 6](docs/img/zh/07-growth.png)
 
-7. <strong>报告早就写好了。</strong>每天的记录自动沉淀，周总结、月总结按定时任务生成。AI 每天都在帮你记，周报只是把已有记录汇总一下。
+7. <strong>记录和报告。</strong>每日记录，加上按定时生成的周总结和月总结。
 
    ![功能 7](docs/img/zh/08-report.png)
 
