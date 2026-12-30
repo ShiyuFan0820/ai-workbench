@@ -22,15 +22,49 @@ A personal work dashboard that AI keeps up to date for you. You only tell it wha
 
 All your work records live as simple text files, shown as one website. AI writes them from your conversations; the site calculates reminders and summaries; reports are generated on a schedule.
 
+## Why you will like it
+
+- **You never fill in forms.** You talk; the AI does the filing.
+- **It comes to you.** Follow-ups, due tasks and reports arrive on schedule; you do not have to remember to check.
+- **Your files stay where they are.** Every record links to the real folder or file; one click opens it.
+- **Your data is plain text you own.** Everything is Markdown files in your own folder or private repository, readable even without the workbench.
+
 ## Features
 
-1. **Overview**: what is in progress, what is due, and what needs a follow-up, on the first screen. ![Overview](docs/img/02-home.png)
-2. **Areas and projects**: group your work into areas, each with its own projects underneath. An area can be a client, a product, a team, a course, or anything that fits your work. Each area and project has a status and a next follow-up date, and you are reminded when it is due. ![Areas](docs/img/03-areas.png)
-3. **Projects**: one page per project with stage, timeline, next step and every related file. Click any file or folder to open it straight from your computer. ![Project](docs/img/04-project.png)
-4. **Resources**: a reusable library of slides, demos and documents, sorted by how often you use them. Every item links to the real folder or file on your computer: one click opens it in Finder or the right app. ![Resources](docs/img/05-resources.png)
-5. **Tasks**: tasks with a due date move to "in progress" a few days before they are due. ![Tasks](docs/img/06-tasks.png)
-6. **Growth**: monthly focus, skills and milestones, so you can track your own progress. ![Growth](docs/img/07-growth.png)
-7. **Reports**: daily logs build up by themselves; weekly and monthly summaries are generated for you. ![Report](docs/img/08-report.png)
+1. **Today's answer on the first screen.** What is in progress, what is due and what needs a follow-up.  
+   *The clever bit:* it is worked out from the dates in your records, so there is nothing to keep up to date by hand.
+
+   ![Feature 1](docs/img/02-home.png)
+
+2. **One workbench, any kind of work.** Group your work into areas, each with projects underneath, a status and a next follow-up date that reminds you when due.  
+   *The clever bit:* "area" is deliberately generic: clients for a consultant, courses for a student, products for a product manager. The same workbench fits very different jobs.
+
+   ![Feature 2](docs/img/03-areas.png)
+
+3. **Each project page is the front door to its folder.** Stage, timeline, next step and every related file on one page.  
+   *The clever bit:* click any file or folder and it opens on your computer straight from the browser (through a small local opener), so you stop digging through folders.
+
+   ![Feature 3](docs/img/04-project.png)
+
+4. **Your best material rises to the top by itself.** A reusable library of slides, demos and documents, each linked to the real file.  
+   *The clever bit:* items are sorted by how many projects and tasks use them, so what you reuse most is always first.
+
+   ![Feature 4](docs/img/05-resources.png)
+
+5. **Tasks start themselves before they are due.** Tasks with a due date move to "in progress" a few days ahead.  
+   *The clever bit:* you do not have to remember when to start; the list rearranges itself as deadlines approach.
+
+   ![Feature 5](docs/img/06-tasks.png)
+
+6. **See your own growth.** Monthly focus, skills and milestones.  
+   *The clever bit:* the AI fills it in from what you already tell it every day, so tracking your growth takes no extra writing.
+
+   ![Feature 6](docs/img/07-growth.png)
+
+7. **Reports that are already written.** Daily logs build up; weekly and monthly summaries are generated on a schedule.  
+   *The clever bit:* because the AI has been writing your log every day, the weekly report summarises records that already exist, instead of being a memory test on Friday afternoon.
+
+   ![Feature 7](docs/img/08-report.png)
 
 ## How it works
 
@@ -125,15 +159,49 @@ Your records stay on your computer, or in your own private repository if you cho
 
 所有工作记录都是简单的文本文件，显示成一个网站。AI 根据你的对话写记录；网站自动算出提醒和汇总；报告按定时任务自动生成。
 
+## 为什么好用
+
+- **永远不用填表。** 你只管说，归档交给 AI。
+- **它主动来找你。** 要跟进的、到期的、报告，按时送到，不用记着去看。
+- **文件留在原处。** 每条记录都连着真实的文件夹或文件，点一下就打开。
+- **数据是你自己的纯文本。** 全部是 Markdown 文件，放在你自己的文件夹或私有仓库里，离开工作台也能读。
+
 ## 功能
 
-1. **首页总览**：进行中的事、到期的事、要跟进的事，第一屏全看到。 ![功能 1](docs/img/02-home.png)
-2. **工作类别和项目**：把工作分成几个类别，每个类别下面放子项目。类别可以是客户、产品、团队、课程，或者任何适合你工作的分法。每个类别和项目都有状态和下次跟进日期，到期提醒。 ![功能 2](docs/img/03-areas.png)
-3. **项目**：每个项目一页，阶段、时间线、下一步和所有相关资料都在一起。点任何文件或文件夹，直接在电脑上打开。 ![功能 3](docs/img/04-project.png)
-4. **资源库**：可复用的 PPT、演示、文档，按使用频率排序。每一项都直接连着你电脑上的文件夹或文件，点一下就在访达或对应程序里打开。 ![功能 4](docs/img/05-resources.png)
-5. **任务**：有截止日期的任务，提前几天自动进入「进行中」。 ![功能 5](docs/img/06-tasks.png)
-6. **成长**：每月重点、技能和里程碑，跟踪自己的进步。 ![功能 6](docs/img/07-growth.png)
-7. **报告**：每天的记录自动沉淀，周总结、月总结自动生成。 ![功能 7](docs/img/08-report.png)
+1. **打开第一屏，就知道今天做什么。**进行中的事、到期的事、要跟进的事。  
+   **巧妙在：**都是按记录里的日期自动算出来的，不用手动维护。
+
+   ![功能 1](docs/img/02-home.png)
+
+2. **一个工作台，什么工作都装得下。**把工作分成类别，每个类别下面放项目，各有状态和下次跟进日期，到期提醒。  
+   **巧妙在：**「类别」故意做成通用的：顾问放客户，学生放课程，产品经理放产品。同一个工作台适合很不一样的工作。
+
+   ![功能 2](docs/img/03-areas.png)
+
+3. **每个项目页就是它文件夹的大门。**阶段、时间线、下一步和所有相关资料都在一页。  
+   **巧妙在：**点任何文件或文件夹，直接从浏览器在电脑上打开（靠一个小小的本机打开器），不用再一层层翻文件夹。
+
+   ![功能 3](docs/img/04-project.png)
+
+4. **最好用的资料自己浮到最上面。**可复用的 PPT、演示、文档，每一项都连着真实文件。  
+   **巧妙在：**按被多少项目和任务用过来排序，你最常复用的永远排第一。
+
+   ![功能 4](docs/img/05-resources.png)
+
+5. **任务快到期时自己开始。**有截止日期的任务，提前几天自动进入「进行中」。  
+   **巧妙在：**不用自己记什么时候该开始，截止日越近，列表自己往前排。
+
+   ![功能 5](docs/img/06-tasks.png)
+
+6. **看见自己的成长。**每月重点、技能和里程碑。  
+   **巧妙在：**AI 从你每天本来就会说的话里整理出来，记录成长不用多写一个字。
+
+   ![功能 6](docs/img/07-growth.png)
+
+7. **报告早就写好了。**每天的记录自动沉淀，周总结、月总结按定时任务生成。  
+   **巧妙在：**因为 AI 每天都在帮你记，周报只是把已有记录汇总一下，而不是周五下午靠回忆硬凑。
+
+   ![功能 7](docs/img/08-report.png)
 
 ## 工作流程
 
