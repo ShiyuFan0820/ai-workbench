@@ -4,7 +4,7 @@
 
 A personal work dashboard that AI keeps up to date for you. You only tell it what happened; AI files it, follows it up and writes your reports.
 
-Part of [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system), together with [SessionHub](https://github.com/ShiyuFan0820/sessionhub).
+It is part of [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system), together with [SessionHub](https://github.com/ShiyuFan0820/sessionhub).
 
 ![Overview](docs/img/01-overview.png)
 
@@ -12,7 +12,7 @@ Part of [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system), tog
 
 - **You need an AI assistant subscription** (Claude, ChatGPT or similar) that can read and write files and run scheduled tasks.
 - **It is not install-and-go, and you do not edit it by hand.** The workbench is read-only. All updates go through the AI: you describe your day in a chat, and the AI writes the records, arranges them and sets the reminders.
-- **Scheduled tasks do the routine work:** a daily reminder to log your day, and weekly and monthly summaries pushed to you.
+- **Scheduled tasks do the routine work:** a morning check, a daily reminder to log your day, and weekly and monthly summaries sent to you.
 
 ## The problem
 
@@ -63,7 +63,7 @@ All your work records live as simple text files, shown as one website. AI writes
 1. **You** tell the AI what happened today, in plain words.
 2. **The AI** turns it into records (area, project, task, log) and saves them as files.
 3. **The workbench** rebuilds from those files and works out what is due, overdue or needs a follow-up.
-4. **Scheduled tasks** in your AI assistant remind you to log your day and send weekly and monthly summaries.
+4. **Scheduled tasks** in your AI assistant tell you what is due each morning, ask you to log your day, and send weekly and monthly summaries.
 
 ## Connecting your folders
 
@@ -85,7 +85,7 @@ You do **not** need to reorganise your files before you start.
 2. **Turn on one-click open.** Run `npm run opener:install` once. After that, clicking a file or folder in the workbench opens it on your computer. ![Step 2](docs/img/how-2.png)
 3. **Connect your AI assistant.** Open the workbench folder in Claude Code (or give it to your AI assistant) and say: "Read CONVENTIONS.md. From now on, when I tell you what I did, update this workbench."
 4. **Set up the scheduled tasks.** Copy each prompt from `prompts/` into a scheduled task in your AI assistant, at the time shown below. Replace `<WORKBENCH_PATH>` with your folder.
-5. **That is it.** Reply to the evening question each day. The AI files everything, follows up and sends your summaries.
+5. **After that**, reply to the evening question each day. The AI files everything, follows up and sends your summaries.
 
 ### Scheduled tasks
 
@@ -107,7 +107,7 @@ How to create a scheduled task:
 
 ## Notes / Issues recorded
 
-Problems I ran into and how I solved them.
+Problems I ran into and how I solved them, for example: links break without any warning when files are moved, so `npm run paths:check` finds them.
 
 ## Part of a bigger system
 
@@ -133,15 +133,15 @@ Your records stay on your computer, or in your own private repository if you cho
 
 一个由 AI 帮你维护的个人工作台。你只要告诉它发生了什么，记录、跟进和写报告都交给 AI。
 
-它是 [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system#zh) 的一部分，另一部分是 [SessionHub](https://github.com/ShiyuFan0820/sessionhub#zh)。
+它是 [My AI Work System](https://github.com/ShiyuFan0820/ai-work-system#zh) 的一部分，和 [SessionHub](https://github.com/ShiyuFan0820/sessionhub#zh) 配合使用。
 
 ![总览](docs/img/zh/01-overview.png)
 
 ## 开始之前
 
 - <strong>需要 AI 助手的订阅</strong>（Claude、ChatGPT 等），而且要能读写文件、能设定时任务。
-- <strong>不是装上就能用，也不手动编辑。</strong> 工作台本身是只读的，所有更新都通过 AI：你在对话里说今天做了什么，AI 写记录、排好、设提醒。
-- <strong>日常的事交给定时任务：</strong> 每天提醒你记录，每周、每月推送总结。
+- <strong>不是装上就能用，也不手动编辑。</strong> 工作台本身是只读的，所有更新都通过 AI：你在对话里说今天做了什么，AI 负责写记录、归类、设提醒。
+- <strong>日常的事交给定时任务：</strong> 早间提醒、每天提醒你记录，每周、每月发总结给你。
 
 ## 要解决的问题
 
@@ -192,7 +192,7 @@ Your records stay on your computer, or in your own private repository if you cho
 1. <strong>你</strong>用大白话告诉 AI 今天发生了什么。
 2. <strong>AI</strong> 把它整理成记录（类别、项目、任务、日志），存成文件。
 3. <strong>工作台</strong>根据这些文件重新生成，算出哪些到期、逾期、要跟进。
-4. <strong>AI 助手里的定时任务</strong>每天提醒你记录，每周、每月推送总结。
+4. <strong>AI 助手里的定时任务</strong>每天早上告诉你今天到期的事，晚上问你做了什么，每周、每月发总结给你。
 
 ## 连接你的文件夹
 
@@ -210,11 +210,11 @@ Your records stay on your computer, or in your own private repository if you cho
 
 ## 使用方法
 
-1. <strong>打开工作台</strong>：运行 `npm install`、`npm run dev`，打开 `http://localhost:4321`，先看到示例数据。![第 1 步](docs/img/zh/how-1.png)
+1. <strong>打开工作台</strong>：运行 `npm install`、`npm run dev`，打开 `http://localhost:4321`，里面是示例数据。![第 1 步](docs/img/zh/how-1.png)
 2. <strong>开启一键打开</strong>：运行一次 `npm run opener:install`。之后在工作台里点文件或文件夹，就直接在电脑上打开。![第 2 步](docs/img/zh/how-2.png)
 3. <strong>接上你的 AI 助手</strong>：在 Claude Code 里打开工作台文件夹（或交给你的 AI 助手），说：「读一下 CONVENTIONS.md。以后我告诉你做了什么，你就更新这个工作台。」
 4. <strong>设好定时任务</strong>：把 `prompts/` 里的每份提示词复制到 AI 助手的定时任务里，按下表的时间设好，把 `<WORKBENCH_PATH>` 换成你的文件夹路径。
-5. <strong>就这样</strong>：每天晚上回答一下 AI 的提问。记录、跟进、总结都由 AI 完成。
+5. <strong>之后</strong>：每天晚上回答一下 AI 的提问。记录、跟进、总结都由 AI 完成。
 
 ### 定时任务
 
@@ -222,12 +222,21 @@ Your records stay on your computer, or in your own private repository if you cho
 |---|---|---|---|
 | 早间提醒 | 工作日 09:30 | `prompts/1-morning-check.md` | 告诉你今天到期的事、要开始准备的事、要跟进的事 |
 | 每日记录 | 工作日 18:30 | `prompts/2-daily-log.md` | 问你今天做了什么，写进工作台 |
-| 周总结 | 周五 18:30 | `prompts/3-weekly-summary.md` | 写好并发给你本周总结 |
+| 周总结 | 周五 18:30 | `prompts/3-weekly-summary.md` | 写好本周总结发给你 |
 | 月度复盘 | 每月 1 日 20:00 | `prompts/4-monthly-review.md` | 复盘上个月和自己的成长，给出 3 条本月重点 |
 
 怎么建定时任务：
 - <strong>Claude</strong>：在 Claude 桌面程序里直接说「建一个定时任务，每个工作日 18:30 运行这段提示词」，再粘贴提示词，Claude 会帮你设好。
-- <strong>ChatGPT</strong>：说「每个工作日 18:30 用这段提示词提醒我：」再粘贴提示词，或者用 App 里的 <strong>任务</strong> 功能。
+- <strong>ChatGPT</strong>：说「每个工作日 18:30 用这段提示词提醒我：」再粘贴提示词，或者用 App 里的 <strong>任务（Tasks）</strong> 功能。
+
+## 自定义
+
+- 栏目、字段和项目阶段都在一个配置文件里设置。
+- 界面有中文和英文。
+
+## 问题记录
+
+我遇到过的问题和解决办法，比如：文件挪了位置，链接会无声无息地失效，所以有 `npm run paths:check` 来找出失效的链接。
 
 ## 整体体系的一部分
 
